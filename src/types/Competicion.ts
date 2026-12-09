@@ -1,68 +1,66 @@
-// Identificador válido para registros de json-server (puede ser número o texto)
-export type IdEntidad = number | string;
+export type IdEntidad = string | number;
 
-// Formatos disponibles para una competición
 export type TipoCompeticion =
   | "liga"
   | "copa"
-  | "continental"
   | "supercopa"
-  | "selecciones"
-  | "intercontinental"
-  | "copaLiga";
+  | "torneo_internacional"
+  | "eliminatoria";
 
-// Modelo principal de una competición en la base de datos
+export const TIPOS_COMPETICION: TipoCompeticion[] = [
+  "liga",
+  "copa",
+  "supercopa",
+  "torneo_internacional",
+  "eliminatoria",
+];
+
+export const ETIQUETAS_TIPO: Record<TipoCompeticion, string> = {
+  liga: "Liga regular",
+  copa: "Copa nacional",
+  supercopa: "Supercopa",
+  torneo_internacional: "Torneo internacional",
+  eliminatoria: "Eliminatoria directa",
+};
+
 export interface Competicion {
   id: IdEntidad;
   nombre: string;
   pais: string;
+  confederacion?: string;
   anioFundacion: number;
   numeroEquipos?: number;
   tipo: TipoCompeticion;
-  confederacion?: string;
-  ultimoCampeon?: string;
   activa: boolean;
+  ultimoCampeon?: string;
   notas?: string;
   caracteristicas?: string[];
   equiposParticipantes?: string[];
 }
 
-// Datos necesarios para crear o actualizar una competición (sin id)
 export type NuevaCompeticion = Omit<Competicion, "id">;
 
-export const TIPOS_COMPETICION: readonly TipoCompeticion[] = [
-  "liga",
-  "copa",
-  "continental",
-  "supercopa",
-  "selecciones",
-  "intercontinental",
-  "copaLiga",
-];
-
-export const ETIQUETAS_TIPO: Record<TipoCompeticion, string> = {
-  liga: "Liga Nacional",
-  copa: "Copa Doméstica",
-  continental: "Torneo Continental",
-  supercopa: "Supercopa",
-  selecciones: "Selecciones",
-  intercontinental: "Intercontinental",
-  copaLiga: "Copa de la liga",
-};
-
-// Demarcaciones disponibles para la plantilla
 export type PosicionJugador =
   | "Portero"
   | "Defensa"
   | "Centrocampista"
   | "Delantero";
 
-export const POSICIONES_JUGADOR: readonly PosicionJugador[] = [
+export const POSICIONES_JUGADOR: PosicionJugador[] = [
   "Portero",
   "Defensa",
   "Centrocampista",
   "Delantero",
 ];
+
+export interface EstadisticasJugador {
+  temporada: string;
+  partidos: number;
+  goles: number;
+  asistencias: number;
+  minutos: number;
+  actualizadoEn?: string;
+}
 
 export interface Jugador {
   id: string;
@@ -70,27 +68,27 @@ export interface Jugador {
   dorsal?: number;
   posicion: PosicionJugador;
   nacionalidad?: string;
+  estadisticas?: EstadisticasJugador;
 }
 
-export interface InfoEstadioApi {
-  nombreEstadio?: string | null;
-  imagenUrl: string | null;
-}
-
-// Modelo principal de un club / equipo
 export interface Equipo {
   id: IdEntidad;
   nombre: string;
   ciudad: string;
   pais: string;
-  fechaFuncadion: number;
   estadio: string;
-  estadioUrl?: string;
-  competicionesIds?: IdEntidad[];
-  competicionId?: IdEntidad;
+  fechaFuncadion: number;
   activo: boolean;
   escudoUrl?: string;
+  estadioUrl?: string;
+  competicionId?: IdEntidad;
+  competicionesIds?: IdEntidad[];
   jugadores?: Jugador[];
 }
 
 export type NuevoEquipo = Omit<Equipo, "id">;
+
+export interface InfoEstadioApi {
+  nombreEstadio?: string | null;
+  imagenUrl?: string | null;
+}
