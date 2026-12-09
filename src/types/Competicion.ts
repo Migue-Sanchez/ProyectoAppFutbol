@@ -59,6 +59,8 @@ export interface EstadisticasJugador {
   goles: number;
   asistencias: number;
   minutos: number;
+  tarjetasAmarillas: number;
+  tarjetasRojas: number;
   actualizadoEn?: string;
 }
 
@@ -68,6 +70,7 @@ export interface Jugador {
   dorsal?: number;
   posicion: PosicionJugador;
   nacionalidad?: string;
+  fotoUrl?: string;
   estadisticas?: EstadisticasJugador;
 }
 

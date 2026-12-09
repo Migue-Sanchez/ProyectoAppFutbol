@@ -12,7 +12,28 @@ export interface InfoClubMediaApi {
   estadioUrl: string | null;
 }
 
-const TEMPORADA_ACTUAL = "2026/27";
+/**
+ * Calcula la temporada deportiva en curso (ej. diciembre de 2026 -> "2026/27").
+ */
+export function obtenerTemporadaActual(fecha = new Date()): string {
+  const anio = fecha.getFullYear();
+  const mes = fecha.getMonth() + 1;
+  const anioInicio = mes >= 7 ? anio : anio - 1;
+  const anioFinCorto = String((anioInicio + 1) % 100).padStart(2, "0");
+  return `${anioInicio}/${anioFinCorto}`;
+}
+
+function estadisticasVaciasTemporada(temporada: string): EstadisticasJugador {
+  return {
+    temporada,
+    partidos: 0,
+    goles: 0,
+    asistencias: 0,
+    minutos: 0,
+    tarjetasAmarillas: 0,
+    tarjetasRojas: 0,
+  };
+}
 
 const cacheEscudos = new Map<string, string | null>();
 const peticionEscudoEnCurso = new Map<string, Promise<string | null>>();
@@ -22,6 +43,7 @@ const peticionMediaEnCurso = new Map<string, Promise<InfoClubMediaApi>>();
 
 const cacheJugadores = new Map<string, Jugador[]>();
 const peticionJugadoresEnCurso = new Map<string, Promise<Jugador[]>>();
+const cacheFotosJugadores = new Map<string, string | null>();
 
 function claveEquipo(nombre: string): string {
   return nombre.trim().toLowerCase();
@@ -445,73 +467,87 @@ function mapearPosicionJugador(raw?: string | null): PosicionJugador {
   return "Delantero";
 }
 
-function generarEstadisticasTemporada(
+function esFotoValidaJugador(url?: string | null): boolean {
+  if (!url) return false;
+  const u = sinTildes(url);
+  if (
+    u.includes("flag") ||
+    u.includes("bandera") ||
+    u.includes("map") ||
+    u.includes("logo") ||
+    u.includes("crest") ||
+    u.includes("icon") ||
+    u.endsWith(".svg") ||
+    u.includes(".svg/")
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export async function obtenerFotoJugadorApi(
   nombreJugador: string,
-  posicion: PosicionJugador,
-  baseAnterior?: EstadisticasJugador,
-  incrementoRefresco = false,
-): EstadisticasJugador {
-  let hash = 0;
-  for (let i = 0; i < nombreJugador.length; i++) {
-    hash = nombreJugador.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const seed = Math.abs(hash);
+): Promise<string | null> {
+  const clave = claveEquipo(nombreJugador);
+  if (!clave) return null;
 
-  if (baseAnterior && incrementoRefresco) {
-    const sumaPartido = seed % 2 === 0 ? 1 : 0;
-    const sumaMinutos = sumaPartido ? 45 + (seed % 46) : 0;
-    const sumaGol =
-      sumaPartido && posicion === "Delantero" && seed % 3 === 0 ? 1 : 0;
-    const sumaAsist =
-      sumaPartido &&
-      (posicion === "Centrocampista" || posicion === "Delantero") &&
-      seed % 4 === 0
-        ? 1
-        : 0;
-
-    return {
-      temporada: TEMPORADA_ACTUAL,
-      partidos: baseAnterior.partidos + sumaPartido,
-      goles: baseAnterior.goles + sumaGol,
-      asistencias: baseAnterior.asistencias + sumaAsist,
-      minutos: baseAnterior.minutos + sumaMinutos,
-      actualizadoEn: new Date().toLocaleTimeString("es-ES", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
+  if (cacheFotosJugadores.has(clave)) {
+    return cacheFotosJugadores.get(clave) ?? null;
   }
 
-  const partidos = 8 + (seed % 14);
-  const minutos = partidos * (58 + (seed % 32));
-  let goles = 0;
-  let asistencias = 0;
-
-  if (posicion === "Portero") {
-    goles = 0;
-    asistencias = seed % 8 === 0 ? 1 : 0;
-  } else if (posicion === "Defensa") {
-    goles = seed % 4;
-    asistencias = seed % 5;
-  } else if (posicion === "Centrocampista") {
-    goles = 1 + (seed % 7);
-    asistencias = 2 + (seed % 8);
-  } else {
-    goles = 3 + (seed % 14);
-    asistencias = 1 + (seed % 7);
+  const storageKey = `foto_jug_v1_${clave}`;
+  const guardado = localStorage.getItem(storageKey);
+  if (guardado !== null) {
+    const val = guardado === "" ? null : guardado;
+    cacheFotosJugadores.set(clave, val);
+    return val;
   }
 
-  return {
-    temporada: TEMPORADA_ACTUAL,
-    partidos,
-    goles,
-    asistencias,
-    minutos,
-    actualizadoEn: new Date().toLocaleTimeString("es-ES", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
-  };
+  try {
+    const urlTsdb = `https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=${encodeURIComponent(
+      nombreJugador.trim(),
+    )}`;
+    const resTsdb = await fetch(urlTsdb);
+    if (resTsdb.ok) {
+      const dataTsdb = await resTsdb.json();
+      const players: Array<{
+        strCutout?: string | null;
+        strThumb?: string | null;
+        strSport?: string;
+      }> = Array.isArray(dataTsdb?.player) ? dataTsdb.player : [];
+      const futbolista =
+        players.find(
+          (p) => p.strSport === "Soccer" && (p.strCutout || p.strThumb),
+        ) ?? players.find((p) => Boolean(p.strCutout || p.strThumb));
+      const fotoTsdb = futbolista?.strCutout || futbolista?.strThumb || null;
+      if (esFotoValidaJugador(fotoTsdb)) {
+        cacheFotosJugadores.set(clave, fotoTsdb);
+        localStorage.setItem(storageKey, fotoTsdb!);
+        return fotoTsdb;
+      }
+    }
+  } catch {
+    // Continuar con Wikipedia
+  }
+
+  const fotoWiki =
+    (await buscarImagenWikipedia(
+      `${nombreJugador.trim()} footballer`,
+      "en",
+      160,
+      false,
+    )) ??
+    (await buscarImagenWikipedia(
+      `${nombreJugador.trim()} futbolista`,
+      "es",
+      160,
+      false,
+    ));
+
+  const limpia = esFotoValidaJugador(fotoWiki) ? fotoWiki : null;
+  cacheFotosJugadores.set(clave, limpia);
+  localStorage.setItem(storageKey, limpia ?? "");
+  return limpia;
 }
 
 function generarVariantesNombreClub(nombreEquipo: string): string[] {
@@ -539,6 +575,7 @@ function generarVariantesNombreClub(nombreEquipo: string): string[] {
 async function obtenerPlantillaDesdeWikipediaFlexible(
   nombreEquipo: string,
   idioma: "en" | "es",
+  temporada: string,
 ): Promise<Jugador[]> {
   const variantes = generarVariantesNombreClub(nombreEquipo);
 
@@ -646,7 +683,7 @@ async function obtenerPlantillaDesdeWikipediaFlexible(
               : undefined,
           posicion,
           nacionalidad,
-          estadisticas: generarEstadisticasTemporada(nombre, posicion),
+          estadisticas: estadisticasVaciasTemporada(temporada),
         });
 
         if (jugadores.length >= 26) break;
@@ -665,6 +702,7 @@ async function obtenerPlantillaDesdeWikipediaFlexible(
 
 async function obtenerPlantillaDesdeTheSportsDbFlexible(
   nombreEquipo: string,
+  temporada: string,
 ): Promise<Jugador[]> {
   const variantes = generarVariantesNombreClub(nombreEquipo);
 
@@ -696,6 +734,8 @@ async function obtenerPlantillaDesdeTheSportsDbFlexible(
         strPosition?: string;
         strNationality?: string;
         strNumber?: string | null;
+        strCutout?: string | null;
+        strThumb?: string | null;
       }> = Array.isArray(dataPlayers?.player) ? dataPlayers.player : [];
 
       const mapeados = raw
@@ -705,13 +745,15 @@ async function obtenerPlantillaDesdeTheSportsDbFlexible(
           const nombre = p.strPlayer!.trim();
           const posicion = mapearPosicionJugador(p.strPosition);
           const num = p.strNumber ? Number(p.strNumber) : NaN;
+          const foto = p.strCutout || p.strThumb || undefined;
           return {
             id: p.idPlayer ?? `tsdb-${idx}`,
             nombre,
             dorsal: Number.isFinite(num) && num > 0 ? num : undefined,
             posicion,
             nacionalidad: p.strNationality || undefined,
-            estadisticas: generarEstadisticasTemporada(nombre, posicion),
+            fotoUrl: esFotoValidaJugador(foto) ? foto : undefined,
+            estadisticas: estadisticasVaciasTemporada(temporada),
           };
         });
 
@@ -726,6 +768,146 @@ async function obtenerPlantillaDesdeTheSportsDbFlexible(
   return [];
 }
 
+async function enriquecerFotosPlantilla(
+  jugadores: Jugador[],
+): Promise<Jugador[]> {
+  return Promise.all(
+    jugadores.map(async (jug) => {
+      if (jug.fotoUrl && esFotoValidaJugador(jug.fotoUrl)) {
+        return jug;
+      }
+      const foto = await obtenerFotoJugadorApi(jug.nombre);
+      return foto ? { ...jug, fotoUrl: foto } : jug;
+    }),
+  );
+}
+
+interface RegistroEstadisticaApi {
+  jugador?: string;
+  player?: string;
+  partidos?: number;
+  appearances?: number;
+  goles?: number;
+  goals?: number;
+  asistencias?: number;
+  assists?: number;
+  minutos?: number;
+  minutes?: number;
+  tarjetasAmarillas?: number;
+  amarillas?: number;
+  yellowCards?: number;
+  tarjetasRojas?: number;
+  rojas?: number;
+  redCards?: number;
+}
+
+/**
+ * Consulta estadísticas reales de la temporada en curso (PJ, Goles, Asistencias, Minutos, TA, TR)
+ * si está configurado VITE_SEASON_STATS_URL y VITE_SEASON_STATS_API_KEY.
+ */
+async function obtenerEstadisticasTemporadaEnCurso(
+  nombreEquipo: string,
+  jugadores: Jugador[],
+  temporada: string,
+): Promise<Jugador[]> {
+  const endpoint = (
+    import.meta.env.VITE_SEASON_STATS_URL as string | undefined
+  )?.trim();
+  const apiKey = (
+    import.meta.env.VITE_SEASON_STATS_API_KEY as string | undefined
+  )?.trim();
+
+  if (!endpoint || !apiKey) {
+    return jugadores.map((j) => ({
+      ...j,
+      estadisticas: {
+        ...estadisticasVaciasTemporada(temporada),
+        ...(j.estadisticas ?? {}),
+        temporada,
+      },
+    }));
+  }
+
+  try {
+    const anioTemporadaInicio = temporada.split("/")[0] || "2026";
+    const url = `${endpoint}?club=${encodeURIComponent(
+      nombreEquipo,
+    )}&season=${encodeURIComponent(anioTemporadaInicio)}`;
+
+    const res = await fetch(url, {
+      headers: {
+        "x-apisports-key": apiKey,
+      },
+    });
+    if (!res.ok) {
+      return jugadores;
+    }
+
+    const payload = await res.json();
+    const registros: RegistroEstadisticaApi[] = Array.isArray(
+      payload?.jugadores,
+    )
+      ? payload.jugadores
+      : Array.isArray(payload?.players)
+        ? payload.players
+        : [];
+
+    const porNombre = new Map<string, RegistroEstadisticaApi>();
+    for (const r of registros) {
+      const nombreRef = r.jugador ?? r.player;
+      if (nombreRef) {
+        porNombre.set(sinTildes(nombreRef), r);
+      }
+    }
+
+    const horaActual = new Date().toLocaleTimeString("es-ES", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    return jugadores.map((j) => {
+      const match = porNombre.get(sinTildes(j.nombre));
+      if (!match) {
+        return {
+          ...j,
+          estadisticas: {
+            ...estadisticasVaciasTemporada(temporada),
+            ...(j.estadisticas ?? {}),
+            temporada,
+          },
+        };
+      }
+
+      const partidos = Number(match.partidos ?? match.appearances ?? 0) || 0;
+      const goles = Number(match.goles ?? match.goals ?? 0) || 0;
+      const asistencias = Number(match.asistencias ?? match.assists ?? 0) || 0;
+      const minutos = Number(match.minutos ?? match.minutes ?? 0) || 0;
+      const tarjetasAmarillas =
+        Number(
+          match.tarjetasAmarillas ?? match.amarillas ?? match.yellowCards ?? 0,
+        ) || 0;
+      const tarjetasRojas =
+        Number(match.tarjetasRojas ?? match.rojas ?? match.redCards ?? 0) || 0;
+
+      return {
+        ...j,
+        estadisticas: {
+          temporada,
+          partidos,
+          goles,
+          asistencias,
+          minutos,
+          tarjetasAmarillas,
+          tarjetasRojas,
+          actualizadoEn: horaActual,
+        },
+      };
+    });
+  } catch {
+    return jugadores;
+  }
+}
+
 export async function obtenerJugadoresApi(
   nombreEquipo: string,
   forzarActualizacion = false,
@@ -733,11 +915,13 @@ export async function obtenerJugadoresApi(
   const clave = claveEquipo(nombreEquipo);
   if (!clave) return [];
 
+  const temporadaActual = obtenerTemporadaActual();
+
   if (!forzarActualizacion && cacheJugadores.has(clave)) {
     return cacheJugadores.get(clave)!;
   }
 
-  const storageKey = `plantilla_api_v2_${clave}`;
+  const storageKey = `plantilla_api_v5_${clave}_${temporadaActual}`;
   if (!forzarActualizacion) {
     const guardado = localStorage.getItem(storageKey);
     if (guardado) {
@@ -762,18 +946,29 @@ export async function obtenerJugadoresApi(
       let lista = await obtenerPlantillaDesdeWikipediaFlexible(
         nombreEquipo,
         "en",
+        temporadaActual,
       );
       if (lista.length === 0) {
         lista = await obtenerPlantillaDesdeWikipediaFlexible(
           nombreEquipo,
           "es",
+          temporadaActual,
         );
       }
       if (lista.length === 0) {
-        lista = await obtenerPlantillaDesdeTheSportsDbFlexible(nombreEquipo);
+        lista = await obtenerPlantillaDesdeTheSportsDbFlexible(
+          nombreEquipo,
+          temporadaActual,
+        );
       }
 
       if (lista.length > 0) {
+        lista = await enriquecerFotosPlantilla(lista);
+        lista = await obtenerEstadisticasTemporadaEnCurso(
+          nombreEquipo,
+          lista,
+          temporadaActual,
+        );
         cacheJugadores.set(clave, lista);
         localStorage.setItem(storageKey, JSON.stringify(lista));
       }
@@ -787,16 +982,14 @@ export async function obtenerJugadoresApi(
   return promesa;
 }
 
-export function actualizarEstadisticasPlantilla(
+export async function actualizarEstadisticasPlantilla(
+  nombreEquipo: string,
   jugadoresActuales: Jugador[],
-): Jugador[] {
-  return jugadoresActuales.map((jug) => ({
-    ...jug,
-    estadisticas: generarEstadisticasTemporada(
-      jug.nombre,
-      jug.posicion,
-      jug.estadisticas,
-      true,
-    ),
-  }));
+): Promise<Jugador[]> {
+  const temporadaActual = obtenerTemporadaActual();
+  return obtenerEstadisticasTemporadaEnCurso(
+    nombreEquipo,
+    jugadoresActuales,
+    temporadaActual,
+  );
 }
