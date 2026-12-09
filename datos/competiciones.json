@@ -1,0 +1,300 @@
+{
+  "competiciones": [
+    {
+      "id": "2",
+      "nombre": "LaLiga EA Sports",
+      "pais": "España",
+      "anioFundacion": 1929,
+      "tipo": "liga",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Descensos",
+        "Clasificación Europea"
+      ],
+      "equiposParticipantes": [],
+      "notas": "Primera división del fútbol español con 20 equipos."
+    },
+    {
+      "id": "3",
+      "nombre": "Premier League",
+      "pais": "Inglaterra",
+      "anioFundacion": 1992,
+      "tipo": "liga",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Descensos",
+        "Clasificación Europea"
+      ],
+      "equiposParticipantes": [
+        "Real Madrid"
+      ],
+      "notas": "Liga inglesa, considerada una de las más competitivas del mundo."
+    },
+    {
+      "id": "LJ1QuJj0_8Y",
+      "nombre": "UEFA Europa League",
+      "pais": "Internacional",
+      "anioFundacion": 1955,
+      "tipo": "continental",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Fase Liga",
+        "Clasificación Europea",
+        "Eliminatoria Directa",
+        "Coeficiente UEFA"
+      ],
+      "equiposParticipantes": [],
+      "notas": ""
+    },
+    {
+      "nombre": "UEFA Conference League",
+      "pais": "Europa",
+      "anioFundacion": 2020,
+      "tipo": "continental",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Fase Liga",
+        "Clasificación Europea",
+        "Coeficiente UEFA"
+      ],
+      "equiposParticipantes": [],
+      "notas": "",
+      "id": "HtauCEqlL6c"
+    },
+    {
+      "nombre": "Mundial de clubes",
+      "pais": "FIFA",
+      "anioFundacion": 2025,
+      "tipo": "intercontinental",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Fase Liga",
+        "Eliminatoria Directa"
+      ],
+      "equiposParticipantes": [
+        "Real Madrid"
+      ],
+      "notas": "",
+      "id": "gQBidpR6SSQ"
+    },
+    {
+      "nombre": "Mundial",
+      "pais": "FIFA",
+      "anioFundacion": 1930,
+      "tipo": "selecciones",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Fase Liga",
+        "Eliminatoria Directa"
+      ],
+      "equiposParticipantes": [],
+      "notas": "",
+      "id": "1_Fl8LhlKYA"
+    },
+    {
+      "nombre": "Copa del Rey",
+      "pais": "España",
+      "anioFundacion": 1900,
+      "tipo": "copa",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Eliminatoria Directa"
+      ],
+      "equiposParticipantes": [
+        "Real Madrid"
+      ],
+      "notas": "",
+      "id": "N0I_rjNGCmo"
+    },
+    {
+      "nombre": "Calcio",
+      "pais": "Italia",
+      "anioFundacion": 1900,
+      "numeroEquipos": 20,
+      "tipo": "liga",
+      "confederacion": "UEFA",
+      "ultimoCampeon": "Napoles FC",
+      "activa": true,
+      "notas": "",
+      "caracteristicas": [],
+      "equiposParticipantes": [],
+      "id": "ZIIwJdaPmHQ"
+    },
+    {
+      "nombre": "BundesLiga",
+      "pais": "Alemania",
+      "anioFundacion": 1920,
+      "tipo": "liga",
+      "activa": true,
+      "notas": "0",
+      "caracteristicas": [
+        "VAR"
+      ],
+      "equiposParticipantes": [],
+      "id": "ZhASmQM_41s"
+    },
+    {
+      "nombre": "LaLiga 2",
+      "pais": "España",
+      "anioFundacion": 1920,
+      "tipo": "liga",
+      "activa": true,
+      "notas": "Segunda division Española",
+      "caracteristicas": [
+        "VAR"
+      ],
+      "equiposParticipantes": [],
+      "id": "XbT50sdWfME"
+    },
+    {
+      "nombre": "Carabao Cup",
+      "pais": "Inglaterra",
+      "anioFundacion": 1900,
+      "tipo": "copa",
+      "activa": true,
+      "notas": "Copa más antigua de la historia del futbol",
+      "caracteristicas": [
+        "VAR"
+      ],
+      "equiposParticipantes": [],
+      "id": "PW0XH580eCY"
+    }
+  ],
+  "equipos": [
+    {
+      "nombre": "Real Madrid CF",
+      "ciudad": "Madrid",
+      "pais": "España",
+      "fechaFuncadion": 1901,
+      "estadio": "Bernabeu",
+      "competicionesIds": [
+        "2",
+        "gQBidpR6SSQ"
+      ],
+      "competicionId": "2",
+      "activo": true,
+      "jugadores": [],
+      "id": "cJkCpx4jXac"
+    },
+    {
+      "nombre": "Arsenal",
+      "ciudad": "Londres",
+      "pais": "Inglaterra",
+      "fechaFuncadion": 1900,
+      "estadio": "Emirates Stadium",
+      "competicionesIds": [
+        "3"
+      ],
+      "competicionId": "3",
+      "activo": true,
+      "jugadores": [],
+      "id": "qvwUsqBD3hc"
+    },
+    {
+      "nombre": "Barcelona F C",
+      "ciudad": "Barcelona",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Nou Camp",
+      "competicionesIds": [
+        "2"
+      ],
+      "competicionId": "2",
+      "activo": true,
+      "jugadores": [],
+      "id": "nE3p7qyn5nY"
+    },
+    {
+      "nombre": "Granada CF",
+      "ciudad": "Granada",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Nuevo Los Carmenes",
+      "competicionesIds": [
+        "XbT50sdWfME"
+      ],
+      "competicionId": "XbT50sdWfME",
+      "activo": true,
+      "jugadores": [],
+      "id": "iK48VKeLAyo"
+    },
+    {
+      "nombre": "Atletico de Madrid",
+      "ciudad": "Madrid",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Metropolitano",
+      "competicionesIds": [
+        "2"
+      ],
+      "competicionId": "2",
+      "activo": true,
+      "jugadores": [],
+      "id": "1orPROmQCAM"
+    },
+    {
+      "nombre": "Manchester City",
+      "ciudad": "Machester",
+      "pais": "Inglaterra",
+      "fechaFuncadion": 1910,
+      "estadio": "Ethiad Stadium",
+      "competicionesIds": [
+        "3"
+      ],
+      "competicionId": "3",
+      "activo": true,
+      "jugadores": [],
+      "id": "S3Qwif1rOEM"
+    },
+    {
+      "nombre": "AC Milan",
+      "ciudad": "Milan",
+      "pais": "Italia",
+      "fechaFuncadion": 1900,
+      "estadio": "San Siro",
+      "competicionesIds": [
+        "ZIIwJdaPmHQ"
+      ],
+      "competicionId": "ZIIwJdaPmHQ",
+      "activo": true,
+      "jugadores": [],
+      "id": "31rGSRyXsv8"
+    },
+    {
+      "nombre": "R S D Alcalá",
+      "ciudad": "Alcalá de Henares",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Estadio Municipal del Val",
+      "competicionesIds": [
+        "XbT50sdWfME"
+      ],
+      "competicionId": "XbT50sdWfME",
+      "activo": true,
+      "jugadores": [],
+      "id": "cju_DkdysSM"
+    },
+    {
+      "nombre": "Sestao CF",
+      "ciudad": "Bilbao",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Las Llanas",
+      "competicionesIds": [
+        "XbT50sdWfME"
+      ],
+      "competicionId": "XbT50sdWfME",
+      "activo": true,
+      "jugadores": [],
+      "id": "Xud5RaF5Czk"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
