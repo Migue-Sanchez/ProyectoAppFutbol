@@ -1,36 +1,39 @@
 {
   "competiciones": [
     {
-      "id": "2",
       "nombre": "LaLiga EA Sports",
       "pais": "España",
+      "confederacion": "UEFA",
       "anioFundacion": 1929,
+      "numeroEquipos": 20,
       "tipo": "liga",
       "activa": true,
+      "ultimoCampeon": "FC Barcelona",
+      "notas": "Primera división del fútbol español con 20 equipos.",
       "caracteristicas": [
         "VAR",
         "Descensos",
         "Clasificación Europea"
       ],
       "equiposParticipantes": [],
-      "notas": "Primera división del fútbol español con 20 equipos."
+      "id": "2"
     },
     {
-      "id": "3",
       "nombre": "Premier League",
       "pais": "Inglaterra",
+      "confederacion": "UEFA",
       "anioFundacion": 1992,
+      "numeroEquipos": 20,
       "tipo": "liga",
       "activa": true,
+      "notas": "Liga inglesa, considerada una de las más competitivas del mundo.",
       "caracteristicas": [
         "VAR",
         "Descensos",
         "Clasificación Europea"
       ],
-      "equiposParticipantes": [
-        "Real Madrid"
-      ],
-      "notas": "Liga inglesa, considerada una de las más competitivas del mundo."
+      "equiposParticipantes": [],
+      "id": "3"
     },
     {
       "id": "LJ1QuJj0_8Y",
@@ -1965,6 +1968,22 @@
       "activo": true,
       "jugadores": [],
       "id": "uYElMG-91mk"
+    },
+    {
+      "nombre": "Athletic Club de Bilbao",
+      "ciudad": "Bilbao",
+      "pais": "España",
+      "estadio": "San Mames",
+      "fechaFuncadion": 1898,
+      "activo": true,
+      "competicionId": "2",
+      "competicionesIds": [
+        "2",
+        "LJ1QuJj0_8Y",
+        "N0I_rjNGCmo"
+      ],
+      "jugadores": [],
+      "id": "uEzwUIU7TxU"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

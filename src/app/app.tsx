@@ -8,8 +8,16 @@ import type {
   TipoCompeticion,
 } from "../types/Competicion";
 import { ETIQUETAS_TIPO, TIPOS_COMPETICION } from "../types/Competicion";
+import {
+  esCompeticionEliminatoria,
+  obtenerClubesDeCompeticion,
+} from "../utils/competicionStats";
 import { Boton } from "../componentes/Boton";
-import { CompeticionDetalle } from "../componentes/CompeticionDetalle";
+import {
+  CompeticionDetalle,
+  type PestanaCompeticion,
+} from "../componentes/CompeticionDetalle";
+import { CompeticionCentro } from "../componentes/CompeticionCentro";
 import { EquipoCard } from "../componentes/EquipoCard";
 import { EquipoDetalle } from "../componentes/EquipoDetalle";
 import { LogoCompeticion } from "../componentes/LogoCompeticion";
@@ -80,6 +88,7 @@ function FormularioCompeticion({
   onGuardar,
   onCancelar,
 }: FormularioCompeticionProps) {
+  const tipoInicial: TipoCompeticion = inicial?.tipo ?? "liga";
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [pais, setPais] = useState(inicial?.pais ?? "España");
   const [confederacion, setConfederacion] = useState(
@@ -88,11 +97,21 @@ function FormularioCompeticion({
   const [anioFundacion, setAnioFundacion] = useState(
     String(inicial?.anioFundacion ?? 1929),
   );
-  const [tipo, setTipo] = useState<TipoCompeticion>(inicial?.tipo ?? "liga");
+  const [numeroEquipos, setNumeroEquipos] = useState(
+    inicial?.numeroEquipos !== undefined
+      ? String(inicial.numeroEquipos)
+      : tipoInicial === "liga"
+        ? "20"
+        : "",
+  );
+  const [tipo, setTipo] = useState<TipoCompeticion>(tipoInicial);
   const [activa, setActiva] = useState<boolean>(inicial?.activa ?? true);
   const [logoUrl, setLogoUrl] = useState(inicial?.logoUrl ?? "");
   const [ultimoCampeon, setUltimoCampeon] = useState(
     inicial?.ultimoCampeon ?? "",
+  );
+  const [maximoGoleadorActual, setMaximoGoleadorActual] = useState(
+    inicial?.maximoGoleadorActual ?? "",
   );
   const [notas, setNotas] = useState(inicial?.notas ?? "");
   const [guardando, setGuardando] = useState(false);
@@ -107,19 +126,26 @@ function FormularioCompeticion({
     setGuardando(true);
     setError(null);
     try {
+      const cantidadParseada = numeroEquipos.trim()
+        ? Math.max(0, Number(numeroEquipos))
+        : undefined;
+
       await onGuardar({
         nombre: nombre.trim(),
         pais: pais.trim() || "España",
         confederacion: confederacion.trim() || undefined,
         anioFundacion: Number(anioFundacion) || 1900,
+        numeroEquipos: cantidadParseada,
         tipo,
         activa,
         logoUrl: logoUrl.trim() || undefined,
         ultimoCampeon: ultimoCampeon.trim() || undefined,
+        maximoGoleadorActual: maximoGoleadorActual.trim() || undefined,
         notas: notas.trim() || undefined,
-        numeroEquipos: inicial?.numeroEquipos,
         caracteristicas: inicial?.caracteristicas,
         equiposParticipantes: inicial?.equiposParticipantes,
+        calendario: inicial?.calendario,
+        eliminatorias: inicial?.eliminatorias,
       });
     } catch (err) {
       setError(
@@ -173,7 +199,13 @@ function FormularioCompeticion({
           </label>
           <select
             value={tipo}
-            onChange={(e) => setTipo(e.target.value as TipoCompeticion)}
+            onChange={(e) => {
+              const nuevoTipo = e.target.value as TipoCompeticion;
+              setTipo(nuevoTipo);
+              if (nuevoTipo === "liga" && !numeroEquipos.trim()) {
+                setNumeroEquipos("20");
+              }
+            }}
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           >
             {TIPOS_COMPETICION.map((t) => (
@@ -186,12 +218,54 @@ function FormularioCompeticion({
 
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Número de equipos
+          </label>
+          <input
+            type="number"
+            min={2}
+            value={numeroEquipos}
+            onChange={(e) => setNumeroEquipos(e.target.value)}
+            placeholder="Ej. 20 (para ida y vuelta en liga)"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
             Año de fundación
           </label>
           <input
             type="number"
             value={anioFundacion}
             onChange={(e) => setAnioFundacion(e.target.value)}
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Último campeón
+          </label>
+          <input
+            type="text"
+            value={ultimoCampeon}
+            onChange={(e) => setUltimoCampeon(e.target.value)}
+            placeholder="Ej. Real Madrid"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Máximo goleador actual
+          </label>
+          <input
+            type="text"
+            value={maximoGoleadorActual}
+            onChange={(e) => setMaximoGoleadorActual(e.target.value)}
+            placeholder="Opcional"
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
@@ -211,29 +285,16 @@ function FormularioCompeticion({
 
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            Último campeón
+            URL del logo (opcional)
           </label>
           <input
-            type="text"
-            value={ultimoCampeon}
-            onChange={(e) => setUltimoCampeon(e.target.value)}
-            placeholder="Opcional"
+            type="url"
+            value={logoUrl}
+            onChange={(e) => setLogoUrl(e.target.value)}
+            placeholder="https://..."
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
-      </div>
-
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-          URL del logo (opcional; si se deja vacío se busca en API)
-        </label>
-        <input
-          type="url"
-          value={logoUrl}
-          onChange={(e) => setLogoUrl(e.target.value)}
-          placeholder="https://..."
-          className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
-        />
       </div>
 
       <div>
@@ -514,6 +575,10 @@ export function App() {
 
   const [competicionDetalle, setCompeticionDetalle] =
     useState<Competicion | null>(null);
+  const [competicionCentro, setCompeticionCentro] = useState<{
+    competicion: Competicion;
+    pestana: PestanaCompeticion;
+  } | null>(null);
   const [competicionEditando, setCompeticionEditando] = useState<
     Competicion | null | "nueva"
   >(null);
@@ -576,6 +641,18 @@ export function App() {
     }
   }, [competiciones, competicionDetalle]);
 
+  useEffect(() => {
+    if (!competicionCentro) return;
+    const actualizada = competiciones.find(
+      (c) => String(c.id) === String(competicionCentro.competicion.id),
+    );
+    if (actualizada) {
+      setCompeticionCentro((prev) =>
+        prev ? { ...prev, competicion: actualizada } : null,
+      );
+    }
+  }, [competiciones, competicionCentro]);
+
   async function handleCrearCompeticion(datos: NuevaCompeticion) {
     const res = await fetch(`${API_BASE_URL}/competiciones`, {
       method: "POST",
@@ -625,6 +702,12 @@ export function App() {
       String(competicionDetalle.id) === String(comp.id)
     ) {
       setCompeticionDetalle(null);
+    }
+    if (
+      competicionCentro &&
+      String(competicionCentro.competicion.id) === String(comp.id)
+    ) {
+      setCompeticionCentro(null);
     }
   }
 
@@ -785,23 +868,15 @@ export function App() {
   }, [equipos, busqueda, filtroCompeticionClub]);
 
   function contarClubesEnCompeticion(comp: Competicion): number {
-    const compIdStr = String(comp.id);
-    const idsEnEquipos = new Set(
-      equipos
-        .filter((eq) => {
-          const ids = (
-            eq.competicionesIds ??
-            (eq.competicionId !== undefined ? [eq.competicionId] : [])
-          ).map(String);
-          return ids.includes(compIdStr);
-        })
-        .map((eq) => eq.nombre.trim().toLowerCase()),
-    );
-
-    if (idsEnEquipos.size > 0) return idsEnEquipos.size;
-    return Array.isArray(comp.equiposParticipantes)
-      ? comp.equiposParticipantes.length
-      : 0;
+    const vinculados = obtenerClubesDeCompeticion(comp, equipos);
+    if (vinculados.length > 0) return vinculados.length;
+    if (
+      Array.isArray(comp.equiposParticipantes) &&
+      comp.equiposParticipantes.length > 0
+    ) {
+      return comp.equiposParticipantes.length;
+    }
+    return comp.numeroEquipos ?? 0;
   }
 
   return (
@@ -813,8 +888,8 @@ export function App() {
               Gestión de Competiciones y Clubes
             </h1>
             <p className="text-xs text-[#D1FAE5]">
-              Logos de torneos, importación de clubes a competiciones y
-              plantillas con estadísticas de temporada
+              Logos, banderas, calendarios, clasificaciones/cuadros y
+              estadísticas por competición
             </p>
           </div>
 
@@ -911,6 +986,8 @@ export function App() {
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {competicionesFiltradas.map((comp) => {
                 const totalClubes = contarClubesEnCompeticion(comp);
+                const esElim = esCompeticionEliminatoria(comp.tipo);
+
                 return (
                   <article
                     key={String(comp.id)}
@@ -928,12 +1005,12 @@ export function App() {
                             <h2 className="text-base font-bold text-[#1E242B] truncate">
                               {comp.nombre}
                             </h2>
-                            <p className="text-xs text-[#5A6577] flex items-center gap-1.5 mt-0.5">
+                            <div className="text-xs text-[#5A6577] flex items-center gap-1.5 mt-1 flex-wrap">
                               <BanderaPais pais={comp.pais} />
-                              <span className="truncate">
-                                {comp.pais} · {ETIQUETAS_TIPO[comp.tipo]}
-                              </span>
-                            </p>
+                              <span className="truncate">{comp.pais}</span>
+                              <span>·</span>
+                              <span>{ETIQUETAS_TIPO[comp.tipo]}</span>
+                            </div>
                           </div>
                         </div>
 
@@ -956,13 +1033,76 @@ export function App() {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#6B7280]">Clubes</dt>
+                          <dt className="text-[#6B7280]">Equipos</dt>
                           <dd className="font-bold text-[#1E242B] mt-0.5 tabular-nums">
                             {totalClubes}{" "}
-                            {totalClubes === 1 ? "club" : "clubes"}
+                            {totalClubes === 1 ? "equipo" : "equipos"}
                           </dd>
                         </div>
                       </dl>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCompeticionCentro({
+                              competicion: comp,
+                              pestana: "calendario",
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-[#FAF8F3] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-semibold text-[#1E242B] cursor-pointer"
+                        >
+                          Calendario
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCompeticionCentro({
+                              competicion: comp,
+                              pestana: "clasificacion",
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-[#FAF8F3] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-semibold text-[#1E242B] cursor-pointer"
+                        >
+                          {esElim ? "Cuadro" : "Clasificación"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCompeticionCentro({
+                              competicion: comp,
+                              pestana: "goleadores",
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-[#FAF8F3] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-semibold text-[#1E242B] cursor-pointer"
+                        >
+                          Goleadores
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCompeticionCentro({
+                              competicion: comp,
+                              pestana: "porteros",
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-[#FAF8F3] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-semibold text-[#1E242B] cursor-pointer"
+                        >
+                          Porteros
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCompeticionCentro({
+                              competicion: comp,
+                              pestana: "tarjetas",
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-lg bg-[#FAF8F3] hover:bg-[#EFECE4] border border-[#E2DDD2] text-[11px] font-semibold text-[#1E242B] cursor-pointer"
+                        >
+                          Tarjetas
+                        </button>
+                      </div>
                     </div>
 
                     <div className="pt-3 border-t border-[#F0ECE2] flex items-center gap-2">
@@ -971,7 +1111,7 @@ export function App() {
                         onClick={() => setCompeticionDetalle(comp)}
                         className="flex-1"
                       >
-                        Detalle y clubes
+                        Detalles y clubes
                       </Boton>
                       <Boton
                         variante="secondary"
@@ -1026,8 +1166,31 @@ export function App() {
             equipos={equipos}
             onGuardarCompeticion={handleGuardarCompeticion}
             onSincronizarClubesCompeticion={handleSincronizarClubesCompeticion}
+            onAbrirCentroCompeticion={(comp, pestana = "calendario") =>
+              setCompeticionCentro({ competicion: comp, pestana })
+            }
+            onSeleccionarEquipo={(eq) => setEquipoDetalle(eq)}
             onEditarClick={(c) => setCompeticionEditando(c)}
             onCerrar={() => setCompeticionDetalle(null)}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        abierto={Boolean(competicionCentro)}
+        titulo={
+          competicionCentro
+            ? `${competicionCentro.competicion.nombre} · Datos y estadísticas`
+            : "Centro de competición"
+        }
+        onCerrar={() => setCompeticionCentro(null)}
+      >
+        {competicionCentro && (
+          <CompeticionCentro
+            competicion={competicionCentro.competicion}
+            equipos={equipos}
+            pestanaInicial={competicionCentro.pestana}
+            onGuardarCompeticion={handleGuardarCompeticion}
           />
         )}
       </Modal>
