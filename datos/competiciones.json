@@ -36,10 +36,11 @@
       "id": "3"
     },
     {
-      "id": "LJ1QuJj0_8Y",
       "nombre": "UEFA Europa League",
       "pais": "Internacional",
+      "confederacion": "UEFA",
       "anioFundacion": 1955,
+      "numeroEquipos": 36,
       "tipo": "continental",
       "activa": true,
       "caracteristicas": [
@@ -50,12 +51,14 @@
         "Coeficiente UEFA"
       ],
       "equiposParticipantes": [],
-      "notas": ""
+      "id": "LJ1QuJj0_8Y"
     },
     {
       "nombre": "UEFA Conference League",
       "pais": "Europa",
+      "confederacion": "UEFA",
       "anioFundacion": 2020,
+      "numeroEquipos": 30,
       "tipo": "continental",
       "activa": true,
       "caracteristicas": [
@@ -65,7 +68,6 @@
         "Coeficiente UEFA"
       ],
       "equiposParticipantes": [],
-      "notas": "",
       "id": "HtauCEqlL6c"
     },
     {
