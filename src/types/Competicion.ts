@@ -1,37 +1,80 @@
 export type IdEntidad = string | number;
 
+export type PosicionJugador =
+  | "Portero"
+  | "Defensa"
+  | "Centrocampista"
+  | "Delantero";
+
+export const POSICIONES_JUGADOR: PosicionJugador[] = [
+  "Portero",
+  "Defensa",
+  "Centrocampista",
+  "Delantero",
+];
+
 export type TipoCompeticion =
   | "liga"
   | "copa"
   | "supercopa"
   | "torneo_internacional"
+  | "torneo_selecciones"
+  | "clasificatorio_selecciones"
   | "eliminatoria";
+
+export type AmbitoCompeticion = "clubes" | "selecciones";
+
+export type CategoriaEquipo = "club" | "seleccion";
 
 export const TIPOS_COMPETICION: TipoCompeticion[] = [
   "liga",
   "copa",
   "supercopa",
   "torneo_internacional",
+  "torneo_selecciones",
+  "clasificatorio_selecciones",
   "eliminatoria",
 ];
 
 export const ETIQUETAS_TIPO: Record<TipoCompeticion, string> = {
-  liga: "Liga regular",
+  liga: "Liga",
   copa: "Copa nacional",
   supercopa: "Supercopa",
-  torneo_internacional: "Torneo internacional",
-  eliminatoria: "Eliminatoria directa",
+  torneo_internacional: "Torneo internacional de clubes",
+  torneo_selecciones: "Torneo de selecciones",
+  clasificatorio_selecciones: "Clasificatorio de selecciones",
+  eliminatoria: "Eliminatoria",
 };
+
+export interface EstadisticasJugador {
+  partidos?: number;
+  goles?: number;
+  asistencias?: number;
+  golesEncajados?: number;
+  tarjetasAmarillas?: number;
+  tarjetasRojas?: number;
+}
+
+export interface Jugador {
+  id: IdEntidad;
+  nombre: string;
+  dorsal?: number;
+  posicion: PosicionJugador;
+  nacionalidad?: string;
+  edad?: number;
+  fotoUrl?: string;
+  estadisticas?: EstadisticasJugador;
+}
 
 export interface PartidoCalendario {
   id: string;
   jornadaORonda: string;
-  fecha?: string;
   local: string;
   visitante: string;
   golesLocal?: number | null;
   golesVisitante?: number | null;
-  estado?: "programado" | "jugado" | "aplazado";
+  fecha?: string;
+  estado?: "programado" | "jugado";
 }
 
 export interface EliminatoriaCuadro {
@@ -53,6 +96,7 @@ export interface Competicion {
   anioFundacion: number;
   numeroEquipos?: number;
   tipo: TipoCompeticion;
+  ambito?: AmbitoCompeticion;
   activa: boolean;
   logoUrl?: string;
   ultimoCampeon?: string;
@@ -66,44 +110,10 @@ export interface Competicion {
 
 export type NuevaCompeticion = Omit<Competicion, "id">;
 
-export type PosicionJugador =
-  | "Portero"
-  | "Defensa"
-  | "Centrocampista"
-  | "Delantero";
-
-export const POSICIONES_JUGADOR: PosicionJugador[] = [
-  "Portero",
-  "Defensa",
-  "Centrocampista",
-  "Delantero",
-];
-
-export interface EstadisticasJugador {
-  temporada: string;
-  partidos: number;
-  goles: number;
-  golesEncajados?: number;
-  asistencias: number;
-  minutos: number;
-  tarjetasAmarillas: number;
-  tarjetasRojas: number;
-  actualizadoEn?: string;
-}
-
-export interface Jugador {
-  id: string;
-  nombre: string;
-  dorsal?: number;
-  posicion: PosicionJugador;
-  nacionalidad?: string;
-  fotoUrl?: string;
-  estadisticas?: EstadisticasJugador;
-}
-
 export interface Equipo {
   id: IdEntidad;
   nombre: string;
+  categoria?: CategoriaEquipo;
   ciudad: string;
   pais: string;
   estadio: string;
@@ -120,16 +130,13 @@ export type NuevoEquipo = Omit<Equipo, "id">;
 
 export interface ClubCompeticionApi {
   nombre: string;
-  ciudad?: string;
   pais?: string;
+  ciudad?: string;
   estadio?: string;
   fechaFundacion?: number;
   escudoUrl?: string;
-}
-
-export interface InfoEstadioApi {
-  nombreEstadio?: string | null;
-  imagenUrl?: string | null;
+  estadioUrl?: string;
+  esSeleccion?: boolean;
 }
 
 export interface FilaClasificacionEquipo {
@@ -146,7 +153,7 @@ export interface FilaClasificacionEquipo {
 }
 
 export interface FilaGoleadorCompeticion {
-  jugadorId: string;
+  jugadorId: IdEntidad;
   nombre: string;
   club: string;
   pj: number;
@@ -155,7 +162,7 @@ export interface FilaGoleadorCompeticion {
 }
 
 export interface FilaPorteroMenosGoleado {
-  jugadorId: string;
+  jugadorId: IdEntidad;
   nombre: string;
   club: string;
   pj: number;
@@ -165,7 +172,7 @@ export interface FilaPorteroMenosGoleado {
 }
 
 export interface FilaTarjetasCompeticion {
-  jugadorId: string;
+  jugadorId: IdEntidad;
   nombre: string;
   club: string;
   pj: number;

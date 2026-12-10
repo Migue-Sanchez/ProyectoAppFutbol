@@ -8,6 +8,7 @@ import type {
 import { obtenerClubesCompeticionApi } from "../services/clubMediaApi";
 import {
   calcularEstadisticasCompeticion,
+  esCompeticionDeSelecciones,
   obtenerClubesDeCompeticion,
 } from "../utils/competicionStats";
 import { Boton } from "./Boton";
@@ -54,6 +55,10 @@ export function CompeticionDetalle({
   onEditarClick,
   onCerrar,
 }: CompeticionDetalleProps) {
+  const esDeSelecciones = esCompeticionDeSelecciones(competicion);
+  const etiquetaSingular = esDeSelecciones ? "selección" : "club";
+  const etiquetaPlural = esDeSelecciones ? "selecciones" : "equipos";
+
   const [nombreClubManual, setNombreClubManual] = useState("");
   const [textoFijarLote, setTextoFijarLote] = useState(() =>
     (competicion.equiposParticipantes ?? []).join(", "),
@@ -95,15 +100,20 @@ export function CompeticionDetalle({
       );
       if (encontrados.length === 0) {
         setMensaje(
-          "No se encontraron clubes automáticamente en la API gratuita para esta competición. Puedes fijarlos manualmente.",
+          `No se encontraron ${etiquetaPlural} automáticamente en la API gratuita para esta competición. Puedes fijarlas manualmente.`,
         );
         return;
       }
 
-      setGuardando(true);
-      await onSincronizarClubesCompeticion(competicion, encontrados);
+      const marcados = encontrados.map((item) => ({
+        ...item,
+        esSeleccion: esDeSelecciones,
+      }));
 
-      const nombresActualizados = encontrados.map((c) => c.nombre);
+      setGuardando(true);
+      await onSincronizarClubesCompeticion(competicion, marcados);
+
+      const nombresActualizados = marcados.map((c) => c.nombre);
       const { id: _id, ...resto } = competicion;
       await onGuardarCompeticion(competicion.id, {
         ...resto,
@@ -112,13 +122,13 @@ export function CompeticionDetalle({
       });
 
       setMensaje(
-        `Se importaron y fijaron ${encontrados.length} clubes desde la API.`,
+        `Se importaron y fijaron ${marcados.length} ${etiquetaPlural} desde la API.`,
       );
     } catch (err) {
       setMensaje(
         err instanceof Error
           ? err.message
-          : "No se pudieron importar los clubes desde la API.",
+          : `No se pudieron importar las ${etiquetaPlural} desde la API.`,
       );
     } finally {
       setCargandoApi(false);
@@ -138,7 +148,8 @@ export function CompeticionDetalle({
     try {
       const candidatosApi: ClubCompeticionApi[] = nombres.map((nombre) => ({
         nombre,
-        pais: competicion.pais,
+        pais: esDeSelecciones ? nombre : competicion.pais,
+        esSeleccion: esDeSelecciones,
       }));
       if (candidatosApi.length > 0) {
         await onSincronizarClubesCompeticion(competicion, candidatosApi);
@@ -153,7 +164,7 @@ export function CompeticionDetalle({
       });
 
       setMensaje(
-        `Se fijaron ${nombres.length} equipos participantes en la competición.`,
+        `Se fijaron ${nombres.length} ${etiquetaPlural} participantes en la competición.`,
       );
     } finally {
       setGuardando(false);
@@ -186,7 +197,7 @@ export function CompeticionDetalle({
 
       setNombreClubManual("");
       setMensaje(
-        `Club "${limpio}" fijado a la competición y sincronizado con Clubes.`,
+        `${esDeSelecciones ? "Selección" : "Club"} "${limpio}" fijado a la competición y sincronizado.`,
       );
     } finally {
       setGuardando(false);
@@ -244,6 +255,11 @@ export function CompeticionDetalle({
               >
                 {competicion.activa ? "Activa" : "Inactiva"}
               </span>
+              {esDeSelecciones && (
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#1D4E6E]/15 text-[#1D4E6E]">
+                  Selecciones nacionales
+                </span>
+              )}
             </div>
             <p className="text-sm text-[#4A5568] mt-1 flex items-center gap-2 flex-wrap">
               <BanderaPais pais={competicion.pais} />
@@ -312,15 +328,18 @@ export function CompeticionDetalle({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h4 className="text-sm font-bold uppercase tracking-wider text-[#143D32]">
-              Equipos participantes ({clubesDeCompeticion.length}
+              {esDeSelecciones
+                ? "Selecciones participantes"
+                : "Equipos participantes"}{" "}
+              ({clubesDeCompeticion.length}
               {competicion.numeroEquipos
                 ? ` / ${competicion.numeroEquipos} previstos`
                 : ""}
               )
             </h4>
             <p className="text-xs text-[#5A6577]">
-              Haz clic en un club para abrir su ficha completa, o fija y
-              sincroniza los equipos de la competición.
+              Haz clic en {esDeSelecciones ? "una selección" : "un club"} para
+              abrir su ficha completa, o fija participantes de la competición.
             </p>
           </div>
 
@@ -329,7 +348,11 @@ export function CompeticionDetalle({
             onClick={() => void handleCargarClubesDesdeApi()}
             cargando={cargandoApi || guardando}
           >
-            {cargandoApi ? "Cargando clubes..." : "Cargar clubes desde API"}
+            {cargandoApi
+              ? "Cargando..."
+              : esDeSelecciones
+                ? "Cargar selecciones desde API"
+                : "Cargar clubes desde API"}
           </Boton>
         </div>
 
@@ -344,19 +367,23 @@ export function CompeticionDetalle({
           className="space-y-2 p-3.5 rounded-xl bg-[#FAF8F3] border border-[#E2DDD2]"
         >
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568]">
-            Fijar listado de equipos participantes (separados por coma o salto
-            de línea)
+            Fijar listado de {etiquetaPlural} participantes (separadas por coma
+            o salto de línea)
           </label>
           <textarea
             rows={2}
             value={textoFijarLote}
             onChange={(e) => setTextoFijarLote(e.target.value)}
-            placeholder="Ej. Real Madrid, FC Barcelona, Atlético de Madrid..."
+            placeholder={
+              esDeSelecciones
+                ? "Ej. España, Francia, Inglaterra, Alemania, Argentina, Brasil..."
+                : "Ej. Real Madrid, FC Barcelona, Atlético de Madrid..."
+            }
             className="w-full p-2.5 rounded-lg border border-[#C7C1B5] bg-white text-sm"
           />
           <div className="flex justify-end">
             <Boton type="submit" variante="secondary" cargando={guardando}>
-              Fijar equipos participantes
+              Fijar {etiquetaPlural} participantes
             </Boton>
           </div>
         </form>
@@ -367,13 +394,17 @@ export function CompeticionDetalle({
         >
           <input
             type="text"
-            placeholder="Añadir un equipo más a esta competición..."
+            placeholder={
+              esDeSelecciones
+                ? "Añadir una selección nacional (ej. Inglaterra)..."
+                : "Añadir un equipo más a esta competición..."
+            }
             value={nombreClubManual}
             onChange={(e) => setNombreClubManual(e.target.value)}
             className="flex-1 min-h-[40px] px-3 rounded-lg border border-[#C7C1B5] bg-white text-sm"
           />
           <Boton type="submit" variante="secondary" cargando={guardando}>
-            Añadir club
+            Añadir {etiquetaSingular}
           </Boton>
         </form>
 
@@ -405,7 +436,9 @@ export function CompeticionDetalle({
                       {eq.nombre}
                     </p>
                     <p className="text-xs text-[#5A6577] truncate">
-                      {eq.ciudad}, {eq.pais} · {eq.estadio}
+                      {esDeSelecciones
+                        ? `${eq.pais} · ${eq.estadio}`
+                        : `${eq.ciudad}, ${eq.pais} · ${eq.estadio}`}
                     </p>
                   </div>
                 </button>
@@ -423,9 +456,14 @@ export function CompeticionDetalle({
           </div>
         ) : (
           <div className="p-6 rounded-xl border border-dashed border-[#C7C1B5] text-center text-sm text-[#5A6577]">
-            Aún no hay clubes fijados en esta competición. Puedes fijar el
-            listado arriba o pulsar{" "}
-            <strong className="text-[#143D32]">Cargar clubes desde API</strong>.
+            Aún no hay {etiquetaPlural} fijadas en esta competición. Puedes
+            fijar el listado arriba o pulsar{" "}
+            <strong className="text-[#143D32]">
+              {esDeSelecciones
+                ? "Cargar selecciones desde API"
+                : "Cargar clubes desde API"}
+            </strong>
+            .
           </div>
         )}
       </section>

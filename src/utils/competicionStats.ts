@@ -1,4 +1,6 @@
 import type {
+  AmbitoCompeticion,
+  CategoriaEquipo,
   Competicion,
   EliminatoriaCuadro,
   Equipo,
@@ -16,11 +18,84 @@ export interface BloqueJornada {
   partidos: PartidoCalendario[];
 }
 
+export interface EstadioNacionalInfo {
+  estadio: string;
+  ciudad: string;
+  estadioUrl?: string;
+}
+
+const ESTADIOS_NACIONALES_POR_PAIS: Record<string, EstadioNacionalInfo> = {
+  espana: { estadio: "Estadio Santiago Bernabéu", ciudad: "Madrid" },
+  spain: { estadio: "Estadio Santiago Bernabéu", ciudad: "Madrid" },
+  inglaterra: { estadio: "Wembley Stadium", ciudad: "Londres" },
+  england: { estadio: "Wembley Stadium", ciudad: "Londres" },
+  italia: { estadio: "Stadio Olimpico", ciudad: "Roma" },
+  italy: { estadio: "Stadio Olimpico", ciudad: "Roma" },
+  alemania: { estadio: "Olympiastadion Berlín", ciudad: "Berlín" },
+  germany: { estadio: "Olympiastadion Berlín", ciudad: "Berlín" },
+  francia: { estadio: "Stade de France", ciudad: "Saint-Denis" },
+  france: { estadio: "Stade de France", ciudad: "Saint-Denis" },
+  portugal: { estadio: "Estádio da Luz", ciudad: "Lisboa" },
+  paises_bajos: { estadio: "Johan Cruijff ArenA", ciudad: "Ámsterdam" },
+  holanda: { estadio: "Johan Cruijff ArenA", ciudad: "Ámsterdam" },
+  belgica: { estadio: "Estadio Rey Balduino", ciudad: "Bruselas" },
+  argentina: { estadio: "Estadio Monumental", ciudad: "Buenos Aires" },
+  brasil: { estadio: "Estadio Maracaná", ciudad: "Río de Janeiro" },
+  estados_unidos: { estadio: "MetLife Stadium", ciudad: "Nueva Jersey" },
+  mexico: { estadio: "Estadio Azteca", ciudad: "Ciudad de México" },
+  uruguay: { estadio: "Estadio Centenario", ciudad: "Montevideo" },
+  colombia: {
+    estadio: "Estadio Metropolitano Roberto Meléndez",
+    ciudad: "Barranquilla",
+  },
+  chile: {
+    estadio: "Estadio Nacional Julio Martínez Prádanos",
+    ciudad: "Santiago",
+  },
+};
+
+function normalizarClave(texto?: string): string {
+  return (texto ?? "")
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, "_");
+}
+
+export function obtenerEstadioNacionalPorPais(
+  pais?: string,
+): EstadioNacionalInfo | null {
+  const clave = normalizarClave(pais);
+  if (!clave) return null;
+  return ESTADIOS_NACIONALES_POR_PAIS[clave] ?? null;
+}
+
+export function obtenerCategoriaEquipo(equipo: Equipo): CategoriaEquipo {
+  return equipo.categoria === "seleccion" ? "seleccion" : "club";
+}
+
+export function esCompeticionDeSelecciones(competicion: Competicion): boolean {
+  if (competicion.ambito === "selecciones") return true;
+  if (competicion.ambito === "clubes") return false;
+  return (
+    competicion.tipo === "torneo_selecciones" ||
+    competicion.tipo === "clasificatorio_selecciones"
+  );
+}
+
+export function obtenerAmbitoCompeticion(
+  competicion: Competicion,
+): AmbitoCompeticion {
+  return esCompeticionDeSelecciones(competicion) ? "selecciones" : "clubes";
+}
+
 export function esCompeticionEliminatoria(tipo: Competicion["tipo"]): boolean {
   return (
     tipo === "copa" ||
     tipo === "supercopa" ||
     tipo === "torneo_internacional" ||
+    tipo === "torneo_selecciones" ||
     tipo === "eliminatoria"
   );
 }
@@ -30,11 +105,16 @@ export function obtenerClubesDeCompeticion(
   equipos: Equipo[],
 ): Equipo[] {
   const compIdStr = String(competicion.id);
+  const deSelecciones = esCompeticionDeSelecciones(competicion);
   const nombresDeclarados = new Set(
     (competicion.equiposParticipantes ?? []).map((n) => n.trim().toLowerCase()),
   );
 
   return equipos.filter((eq) => {
+    const categoria = obtenerCategoriaEquipo(eq);
+    if (deSelecciones && categoria !== "seleccion") return false;
+    if (!deSelecciones && categoria !== "club") return false;
+
     const ids = (
       eq.competicionesIds ??
       (eq.competicionId !== undefined ? [eq.competicionId] : [])
@@ -50,6 +130,10 @@ function obtenerParticipantesEfectivos(
   competicion: Competicion,
   clubes: Equipo[],
 ): string[] {
+  const etiquetaPlaceholder = esCompeticionDeSelecciones(competicion)
+    ? "Selección por fijar"
+    : "Club por fijar";
+
   const fijados = (competicion.equiposParticipantes ?? [])
     .map((n) => n.trim())
     .filter(Boolean);
@@ -61,7 +145,7 @@ function obtenerParticipantesEfectivos(
     );
     const resultado = [...fijados];
     for (let i = resultado.length; i < cantidadObjetivo; i++) {
-      resultado.push(`Club por fijar ${i + 1}`);
+      resultado.push(`${etiquetaPlaceholder} ${i + 1}`);
     }
     return resultado;
   }
@@ -74,23 +158,20 @@ function obtenerParticipantesEfectivos(
     );
     const resultado = [...nombresClubes];
     for (let i = resultado.length; i < cantidadObjetivo; i++) {
-      resultado.push(`Club por fijar ${i + 1}`);
+      resultado.push(`${etiquetaPlaceholder} ${i + 1}`);
     }
     return resultado;
   }
 
   const cantidad = Number(competicion.numeroEquipos ?? 0) || 0;
   if (cantidad >= 2) {
-    return Array.from({ length: cantidad }, (_, idx) => `Club ${idx + 1}`);
+    const base = esCompeticionDeSelecciones(competicion) ? "Selección" : "Club";
+    return Array.from({ length: cantidad }, (_, idx) => `${base} ${idx + 1}`);
   }
 
   return [];
 }
 
-/**
- * Genera el calendario de todos contra todos (ida y vuelta) para ligas nacionales,
- * incluso cuando aún no se han fijado todos los clubes pero sí se conoce la cantidad.
- */
 export function construirCalendarioLigaIdaVuelta(
   competicion: Competicion,
   clubes: Equipo[],
@@ -116,7 +197,6 @@ export function construirCalendarioLigaIdaVuelta(
   const mitad = numEquipos / 2;
   const partidos: PartidoCalendario[] = [];
 
-  // Primera vuelta (Ida)
   let rotacion = [...lista];
   const fijo = rotacion.shift()!;
 
@@ -142,7 +222,6 @@ export function construirCalendarioLigaIdaVuelta(
     rotacion.unshift(ultimo);
   }
 
-  // Segunda vuelta (Vuelta, invirtiendo localía)
   rotacion = [...lista];
   rotacion.shift();
 
@@ -209,10 +288,6 @@ export function agruparPartidosPorJornada(
   );
 }
 
-/**
- * Para copas/eliminatorias, el formato de cada país se definirá más adelante
- * una vez añadidas las competiciones; devolvemos lo ya guardado si existe o vacío.
- */
 export function construirEliminatoriasBase(
   competicion: Competicion,
 ): EliminatoriaCuadro[] {
@@ -421,17 +496,13 @@ export function calcularEstadisticasCompeticion(clubes: Equipo[]): {
       a.nombre.localeCompare(b.nombre, "es"),
   );
 
-  // Menos goleados: primero porteros con partidos jugados, menor promedio GC/PJ,
-  // y si empatan en promedio (p. ej. 0.00), más partidos jugados primero.
   porteros.sort((a, b) => {
     const aJugado = a.pj > 0 ? 1 : 0;
     const bJugado = b.pj > 0 ? 1 : 0;
     if (bJugado !== aJugado) return bJugado - aJugado;
-
     if (a.golesPorPartido !== b.golesPorPartido) {
       return a.golesPorPartido - b.golesPorPartido;
     }
-
     if (b.pj !== a.pj) return b.pj - a.pj;
     return a.gc - b.gc || a.nombre.localeCompare(b.nombre, "es");
   });

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
+  AmbitoCompeticion,
+  CategoriaEquipo,
   ClubCompeticionApi,
   Competicion,
   Equipo,
@@ -9,8 +11,12 @@ import type {
 } from "../types/Competicion";
 import { ETIQUETAS_TIPO, TIPOS_COMPETICION } from "../types/Competicion";
 import {
+  esCompeticionDeSelecciones,
   esCompeticionEliminatoria,
+  obtenerAmbitoCompeticion,
+  obtenerCategoriaEquipo,
   obtenerClubesDeCompeticion,
+  obtenerEstadioNacionalPorPais,
 } from "../utils/competicionStats";
 import { Boton } from "../componentes/Boton";
 import {
@@ -89,6 +95,10 @@ function FormularioCompeticion({
   onCancelar,
 }: FormularioCompeticionProps) {
   const tipoInicial: TipoCompeticion = inicial?.tipo ?? "liga";
+  const ambitoInicial: AmbitoCompeticion = inicial
+    ? obtenerAmbitoCompeticion(inicial)
+    : "clubes";
+
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [pais, setPais] = useState(inicial?.pais ?? "España");
   const [confederacion, setConfederacion] = useState(
@@ -105,6 +115,7 @@ function FormularioCompeticion({
         : "",
   );
   const [tipo, setTipo] = useState<TipoCompeticion>(tipoInicial);
+  const [ambito, setAmbito] = useState<AmbitoCompeticion>(ambitoInicial);
   const [activa, setActiva] = useState<boolean>(inicial?.activa ?? true);
   const [logoUrl, setLogoUrl] = useState(inicial?.logoUrl ?? "");
   const [ultimoCampeon, setUltimoCampeon] = useState(
@@ -132,11 +143,12 @@ function FormularioCompeticion({
 
       await onGuardar({
         nombre: nombre.trim(),
-        pais: pais.trim() || "España",
+        pais: pais.trim() || "Internacional",
         confederacion: confederacion.trim() || undefined,
         anioFundacion: Number(anioFundacion) || 1900,
         numeroEquipos: cantidadParseada,
         tipo,
+        ambito,
         activa,
         logoUrl: logoUrl.trim() || undefined,
         ultimoCampeon: ultimoCampeon.trim() || undefined,
@@ -175,20 +187,46 @@ function FormularioCompeticion({
             type="text"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            placeholder="Ej. Primera División"
+            placeholder="Ej. Primera División / Mundial / Eurocopa"
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
 
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            País
+            Participantes de la competición
+          </label>
+          <select
+            value={ambito}
+            onChange={(e) => {
+              const nuevoAmbito = e.target.value as AmbitoCompeticion;
+              setAmbito(nuevoAmbito);
+              if (nuevoAmbito === "selecciones" && tipo === "liga") {
+                setTipo("torneo_selecciones");
+              } else if (
+                nuevoAmbito === "clubes" &&
+                (tipo === "torneo_selecciones" ||
+                  tipo === "clasificatorio_selecciones")
+              ) {
+                setTipo("liga");
+              }
+            }}
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          >
+            <option value="clubes">Clubes</option>
+            <option value="selecciones">Selecciones nacionales</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            País / Ámbito geográfico
           </label>
           <input
             type="text"
             value={pais}
             onChange={(e) => setPais(e.target.value)}
-            placeholder="Ej. España"
+            placeholder="Ej. España / Europa / Mundial"
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
@@ -202,8 +240,18 @@ function FormularioCompeticion({
             onChange={(e) => {
               const nuevoTipo = e.target.value as TipoCompeticion;
               setTipo(nuevoTipo);
-              if (nuevoTipo === "liga" && !numeroEquipos.trim()) {
-                setNumeroEquipos("20");
+              if (
+                nuevoTipo === "torneo_selecciones" ||
+                nuevoTipo === "clasificatorio_selecciones"
+              ) {
+                setAmbito("selecciones");
+              }
+              if (
+                (nuevoTipo === "liga" ||
+                  nuevoTipo === "clasificatorio_selecciones") &&
+                !numeroEquipos.trim()
+              ) {
+                setNumeroEquipos(nuevoTipo === "liga" ? "20" : "10");
               }
             }}
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
@@ -218,14 +266,14 @@ function FormularioCompeticion({
 
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            Número de equipos
+            Número de {ambito === "selecciones" ? "selecciones" : "equipos"}
           </label>
           <input
             type="number"
             min={2}
             value={numeroEquipos}
             onChange={(e) => setNumeroEquipos(e.target.value)}
-            placeholder="Ej. 20 (para ida y vuelta en liga)"
+            placeholder="Ej. 20 / 32 / 48"
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
@@ -250,22 +298,7 @@ function FormularioCompeticion({
             type="text"
             value={ultimoCampeon}
             onChange={(e) => setUltimoCampeon(e.target.value)}
-            placeholder="Ej. Real Madrid"
-            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            Máximo goleador actual
-          </label>
-          <input
-            type="text"
-            value={maximoGoleadorActual}
-            onChange={(e) => setMaximoGoleadorActual(e.target.value)}
-            placeholder="Opcional"
+            placeholder="Ej. España / Argentina / Real Madrid"
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
@@ -278,7 +311,22 @@ function FormularioCompeticion({
             type="text"
             value={confederacion}
             onChange={(e) => setConfederacion(e.target.value)}
-            placeholder="Ej. UEFA"
+            placeholder="Ej. FIFA / UEFA / CONMEBOL"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Máximo goleador actual
+          </label>
+          <input
+            type="text"
+            value={maximoGoleadorActual}
+            onChange={(e) => setMaximoGoleadorActual(e.target.value)}
+            placeholder="Opcional"
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
@@ -334,6 +382,7 @@ function FormularioCompeticion({
 
 interface FormularioEquipoProps {
   inicial?: Equipo | null;
+  categoriaPorDefecto: CategoriaEquipo;
   competiciones: Competicion[];
   onGuardar: (datos: NuevoEquipo) => Promise<void>;
   onCancelar: () => void;
@@ -341,16 +390,28 @@ interface FormularioEquipoProps {
 
 function FormularioEquipo({
   inicial,
+  categoriaPorDefecto,
   competiciones,
   onGuardar,
   onCancelar,
 }: FormularioEquipoProps) {
+  const categoria: CategoriaEquipo = inicial
+    ? obtenerCategoriaEquipo(inicial)
+    : categoriaPorDefecto;
+  const esSeleccion = categoria === "seleccion";
+
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [ciudad, setCiudad] = useState(inicial?.ciudad ?? "");
   const [pais, setPais] = useState(inicial?.pais ?? "España");
-  const [estadio, setEstadio] = useState(inicial?.estadio ?? "");
+  const [estadio, setEstadio] = useState(() => {
+    if (inicial?.estadio) return inicial.estadio;
+    if (esSeleccion) {
+      return obtenerEstadioNacionalPorPais("España")?.estadio ?? "";
+    }
+    return "";
+  });
   const [fechaFuncadion, setFechaFuncadion] = useState(
-    String(inicial?.fechaFuncadion ?? 1900),
+    String(inicial?.fechaFuncadion ?? (esSeleccion ? 1904 : 1900)),
   );
   const [activo, setActivo] = useState<boolean>(inicial?.activo ?? true);
   const [escudoUrl, setEscudoUrl] = useState(inicial?.escudoUrl ?? "");
@@ -364,6 +425,33 @@ function FormularioEquipo({
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const competicionesCompatibles = useMemo(
+    () =>
+      competiciones.filter((c) =>
+        esSeleccion
+          ? esCompeticionDeSelecciones(c)
+          : !esCompeticionDeSelecciones(c),
+      ),
+    [competiciones, esSeleccion],
+  );
+
+  function handleCambiarPaisSeleccion(nuevoPais: string) {
+    setPais(nuevoPais);
+    if (!esSeleccion) return;
+
+    if (
+      !nombre.trim() ||
+      nombre.trim().toLowerCase() === pais.trim().toLowerCase()
+    ) {
+      setNombre(nuevoPais);
+    }
+    const sugerido = obtenerEstadioNacionalPorPais(nuevoPais);
+    if (sugerido) {
+      setEstadio(sugerido.estadio);
+      setCiudad(sugerido.ciudad);
+    }
+  }
+
   function alternarCompeticion(idStr: string) {
     setSeleccionadas((prev) =>
       prev.includes(idStr) ? prev.filter((x) => x !== idStr) : [...prev, idStr],
@@ -373,7 +461,11 @@ function FormularioEquipo({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!nombre.trim()) {
-      setError("El nombre del club es obligatorio.");
+      setError(
+        esSeleccion
+          ? "El nombre de la selección es obligatorio."
+          : "El nombre del club es obligatorio.",
+      );
       return;
     }
     setGuardando(true);
@@ -384,11 +476,24 @@ function FormularioEquipo({
         return encontrada ? encontrada.id : s;
       });
 
+      const sugeridoNacional = esSeleccion
+        ? obtenerEstadioNacionalPorPais(pais || nombre)
+        : null;
+
       await onGuardar({
         nombre: nombre.trim(),
-        ciudad: ciudad.trim() || "Por confirmar",
-        pais: pais.trim() || "España",
-        estadio: estadio.trim() || `Estadio de ${nombre.trim()}`,
+        categoria,
+        ciudad:
+          ciudad.trim() ||
+          sugeridoNacional?.ciudad ||
+          (esSeleccion ? pais.trim() || nombre.trim() : "Por confirmar"),
+        pais: pais.trim() || (esSeleccion ? nombre.trim() : "España"),
+        estadio:
+          estadio.trim() ||
+          sugeridoNacional?.estadio ||
+          (esSeleccion
+            ? `Estadio Nacional de ${nombre.trim()}`
+            : `Estadio de ${nombre.trim()}`),
         fechaFuncadion: Number(fechaFuncadion) || 1900,
         activo,
         escudoUrl: escudoUrl.trim() || undefined,
@@ -399,7 +504,9 @@ function FormularioEquipo({
       });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "No se pudo guardar el club.",
+        err instanceof Error
+          ? err.message
+          : `No se pudo guardar ${esSeleccion ? "la selección" : "el club"}.`,
       );
     } finally {
       setGuardando(false);
@@ -417,26 +524,15 @@ function FormularioEquipo({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            Nombre del club *
+            {esSeleccion ? "Nombre de la selección *" : "Nombre del club *"}
           </label>
           <input
             type="text"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            placeholder="Ej. Real Madrid CF"
-            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
-          />
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            Ciudad
-          </label>
-          <input
-            type="text"
-            value={ciudad}
-            onChange={(e) => setCiudad(e.target.value)}
-            placeholder="Ej. Madrid"
+            placeholder={
+              esSeleccion ? "Ej. Inglaterra / España" : "Ej. Real Madrid CF"
+            }
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
@@ -448,28 +544,51 @@ function FormularioEquipo({
           <input
             type="text"
             value={pais}
-            onChange={(e) => setPais(e.target.value)}
-            placeholder="Ej. España"
+            onChange={(e) =>
+              esSeleccion
+                ? handleCambiarPaisSeleccion(e.target.value)
+                : setPais(e.target.value)
+            }
+            placeholder="Ej. Inglaterra"
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
 
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            Estadio
+            {esSeleccion ? "Estadio emblemático del país" : "Estadio"}
           </label>
           <input
             type="text"
             value={estadio}
             onChange={(e) => setEstadio(e.target.value)}
-            placeholder="Ej. Santiago Bernabéu"
+            placeholder={
+              esSeleccion
+                ? "Ej. Wembley Stadium (se sugiere según país)"
+                : "Ej. Santiago Bernabéu"
+            }
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
 
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            Año de fundación
+            {esSeleccion ? "Sede / Ciudad del estadio" : "Ciudad"}
+          </label>
+          <input
+            type="text"
+            value={ciudad}
+            onChange={(e) => setCiudad(e.target.value)}
+            placeholder={esSeleccion ? "Ej. Londres" : "Ej. Madrid"}
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            {esSeleccion
+              ? "Año de fundación de la federación"
+              : "Año de fundación"}
           </label>
           <input
             type="number"
@@ -487,7 +606,7 @@ function FormularioEquipo({
               onChange={(e) => setActivo(e.target.checked)}
               className="rounded border-[#C7C1B5]"
             />
-            Club activo
+            {esSeleccion ? "Selección activa" : "Club activo"}
           </label>
         </div>
       </div>
@@ -495,7 +614,9 @@ function FormularioEquipo({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            URL escudo (opcional)
+            {esSeleccion
+              ? "URL escudo de la federación (opcional)"
+              : "URL escudo (opcional)"}
           </label>
           <input
             type="url"
@@ -508,7 +629,9 @@ function FormularioEquipo({
 
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
-            URL foto estadio (opcional)
+            {esSeleccion
+              ? "URL foto estadio emblemático (opcional)"
+              : "URL foto estadio (opcional)"}
           </label>
           <input
             type="url"
@@ -520,13 +643,13 @@ function FormularioEquipo({
         </div>
       </div>
 
-      {competiciones.length > 0 && (
+      {competicionesCompatibles.length > 0 && (
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-2">
             Competiciones asociadas
           </label>
           <div className="flex flex-wrap gap-2">
-            {competiciones.map((comp) => {
+            {competicionesCompatibles.map((comp) => {
               const idStr = String(comp.id);
               const marcada = seleccionadas.includes(idStr);
               return (
@@ -553,7 +676,11 @@ function FormularioEquipo({
           Cancelar
         </Boton>
         <Boton type="submit" variante="primary" cargando={guardando}>
-          {guardando ? "Guardando..." : "Guardar club"}
+          {guardando
+            ? "Guardando..."
+            : esSeleccion
+              ? "Guardar selección"
+              : "Guardar club"}
         </Boton>
       </div>
     </form>
@@ -562,7 +689,7 @@ function FormularioEquipo({
 
 export function App() {
   const [seccionActiva, setSeccionActiva] = useState<
-    "competiciones" | "clubes"
+    "competiciones" | "clubes" | "selecciones"
   >("competiciones");
   const [competiciones, setCompeticiones] = useState<Competicion[]>([]);
   const [equipos, setEquipos] = useState<Equipo[]>([]);
@@ -584,9 +711,9 @@ export function App() {
   >(null);
 
   const [equipoDetalle, setEquipoDetalle] = useState<Equipo | null>(null);
-  const [equipoEditando, setEquipoEditando] = useState<Equipo | null | "nuevo">(
-    null,
-  );
+  const [equipoEditando, setEquipoEditando] = useState<
+    Equipo | null | "nuevo_club" | "nueva_seleccion"
+  >(null);
 
   const cargarDatos = useCallback(async () => {
     setCargando(true);
@@ -653,6 +780,17 @@ export function App() {
     }
   }, [competiciones, competicionCentro]);
 
+  const totalClubes = useMemo(
+    () => equipos.filter((e) => obtenerCategoriaEquipo(e) === "club").length,
+    [equipos],
+  );
+
+  const totalSelecciones = useMemo(
+    () =>
+      equipos.filter((e) => obtenerCategoriaEquipo(e) === "seleccion").length,
+    [equipos],
+  );
+
   async function handleCrearCompeticion(datos: NuevaCompeticion) {
     const res = await fetch(`${API_BASE_URL}/competiciones`, {
       method: "POST",
@@ -717,7 +855,7 @@ export function App() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(datos),
     });
-    if (!res.ok) throw new Error("Error al crear el club.");
+    if (!res.ok) throw new Error("Error al crear el equipo.");
     const creado = (await res.json()) as Equipo;
     setEquipos((prev) => [...prev, creado]);
     return creado;
@@ -732,7 +870,7 @@ export function App() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(datos),
     });
-    if (!res.ok) throw new Error("Error al actualizar el club.");
+    if (!res.ok) throw new Error("Error al actualizar el equipo.");
     const actualizado = (await res.json()) as Equipo;
     setEquipos((prev) =>
       prev.map((e) => (String(e.id) === String(id) ? actualizado : e)),
@@ -761,6 +899,10 @@ export function App() {
   ) {
     const compId = competicion.id;
     const compIdStr = String(compId);
+    const deSelecciones = esCompeticionDeSelecciones(competicion);
+    const categoriaObjetivo: CategoriaEquipo = deSelecciones
+      ? "seleccion"
+      : "club";
 
     if (idClubQuitar !== undefined) {
       const objetivo = equipos.find(
@@ -785,14 +927,26 @@ export function App() {
       clubesApi.length > 0
         ? clubesApi
         : nombreClubManual?.trim()
-          ? [{ nombre: nombreClubManual.trim(), pais: competicion.pais }]
+          ? [
+              {
+                nombre: nombreClubManual.trim(),
+                pais: deSelecciones
+                  ? nombreClubManual.trim()
+                  : competicion.pais,
+                esSeleccion: deSelecciones,
+              },
+            ]
           : [];
 
     let listaActual = [...equipos];
 
     for (const cand of candidatos) {
+      const esSel = cand.esSeleccion ?? deSelecciones;
+      const catBuscada: CategoriaEquipo = esSel ? "seleccion" : "club";
+
       const existente = listaActual.find(
         (e) =>
+          obtenerCategoriaEquipo(e) === catBuscada &&
           e.nombre.trim().toLowerCase() === cand.nombre.trim().toLowerCase(),
       );
 
@@ -810,22 +964,42 @@ export function App() {
         const { id: _id, ...resto } = existente;
         const actualizado = await handleGuardarEquipo(existente.id, {
           ...resto,
+          categoria: catBuscada,
           competicionId: existente.competicionId ?? compId,
           competicionesIds: Array.from(idsActuales),
           escudoUrl: existente.escudoUrl || cand.escudoUrl,
+          estadioUrl: existente.estadioUrl || cand.estadioUrl,
         });
         listaActual = listaActual.map((item) =>
           String(item.id) === String(actualizado.id) ? actualizado : item,
         );
       } else {
+        const paisCand =
+          cand.pais?.trim() ||
+          (esSel ? cand.nombre.trim() : competicion.pais || "España");
+        const estadioNacional = esSel
+          ? obtenerEstadioNacionalPorPais(paisCand)
+          : null;
+
         const creado = await handleCrearEquipo({
           nombre: cand.nombre.trim(),
-          ciudad: cand.ciudad?.trim() || competicion.pais || "Por confirmar",
-          pais: cand.pais?.trim() || competicion.pais || "España",
-          estadio: cand.estadio?.trim() || `Estadio de ${cand.nombre.trim()}`,
-          fechaFuncadion: cand.fechaFundacion ?? 1900,
+          categoria: categoriaObjetivo,
+          ciudad:
+            cand.ciudad?.trim() ||
+            estadioNacional?.ciudad ||
+            paisCand ||
+            "Por confirmar",
+          pais: paisCand,
+          estadio:
+            cand.estadio?.trim() ||
+            estadioNacional?.estadio ||
+            (esSel
+              ? `Estadio Nacional de ${cand.nombre.trim()}`
+              : `Estadio de ${cand.nombre.trim()}`),
+          fechaFuncadion: cand.fechaFundacion ?? (esSel ? 1904 : 1900),
           activo: true,
           escudoUrl: cand.escudoUrl,
+          estadioUrl: cand.estadioUrl || estadioNacional?.estadioUrl,
           competicionId: compId,
           competicionesIds: [compId],
           jugadores: [],
@@ -847,8 +1021,13 @@ export function App() {
   }, [competiciones, busqueda]);
 
   const equiposFiltrados = useMemo(() => {
+    const categoriaObjetivo: CategoriaEquipo =
+      seccionActiva === "selecciones" ? "seleccion" : "club";
     const q = busqueda.trim().toLowerCase();
+
     return equipos.filter((eq) => {
+      if (obtenerCategoriaEquipo(eq) !== categoriaObjetivo) return false;
+
       if (filtroCompeticionClub !== "todas") {
         const ids = (
           eq.competicionesIds ??
@@ -865,7 +1044,14 @@ export function App() {
         eq.estadio.toLowerCase().includes(q)
       );
     });
-  }, [equipos, busqueda, filtroCompeticionClub]);
+  }, [equipos, seccionActiva, busqueda, filtroCompeticionClub]);
+
+  const competicionesParaFiltro = useMemo(() => {
+    if (seccionActiva === "selecciones") {
+      return competiciones.filter((c) => esCompeticionDeSelecciones(c));
+    }
+    return competiciones.filter((c) => !esCompeticionDeSelecciones(c));
+  }, [competiciones, seccionActiva]);
 
   function contarClubesEnCompeticion(comp: Competicion): number {
     const vinculados = obtenerClubesDeCompeticion(comp, equipos);
@@ -885,7 +1071,7 @@ export function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Gestión de Competiciones y Clubes
+              Gestión de Competiciones, Clubes y Selecciones
             </h1>
             <p className="text-xs text-[#D1FAE5]">
               Logos, banderas, calendarios, clasificaciones/cuadros y
@@ -897,7 +1083,10 @@ export function App() {
             <div className="inline-flex rounded-xl bg-[#0D2921] p-1 border border-white/15">
               <button
                 type="button"
-                onClick={() => setSeccionActiva("competiciones")}
+                onClick={() => {
+                  setSeccionActiva("competiciones");
+                  setFiltroCompeticionClub("todas");
+                }}
                 className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
                   seccionActiva === "competiciones"
                     ? "bg-[#FAF8F3] text-[#143D32]"
@@ -908,30 +1097,56 @@ export function App() {
               </button>
               <button
                 type="button"
-                onClick={() => setSeccionActiva("clubes")}
+                onClick={() => {
+                  setSeccionActiva("clubes");
+                  setFiltroCompeticionClub("todas");
+                }}
                 className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
                   seccionActiva === "clubes"
                     ? "bg-[#FAF8F3] text-[#143D32]"
                     : "text-white/85 hover:text-white"
                 }`}
               >
-                Clubes ({equipos.length})
+                Clubes ({totalClubes})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSeccionActiva("selecciones");
+                  setFiltroCompeticionClub("todas");
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  seccionActiva === "selecciones"
+                    ? "bg-[#FAF8F3] text-[#143D32]"
+                    : "text-white/85 hover:text-white"
+                }`}
+              >
+                Selecciones ({totalSelecciones})
               </button>
             </div>
 
-            {seccionActiva === "competiciones" ? (
+            {seccionActiva === "competiciones" && (
               <Boton
                 variante="primary"
                 onClick={() => setCompeticionEditando("nueva")}
               >
                 + Nueva competición
               </Boton>
-            ) : (
+            )}
+            {seccionActiva === "clubes" && (
               <Boton
                 variante="primary"
-                onClick={() => setEquipoEditando("nuevo")}
+                onClick={() => setEquipoEditando("nuevo_club")}
               >
                 + Nuevo club
+              </Boton>
+            )}
+            {seccionActiva === "selecciones" && (
+              <Boton
+                variante="primary"
+                onClick={() => setEquipoEditando("nueva_seleccion")}
+              >
+                + Nueva selección
               </Boton>
             )}
           </div>
@@ -947,25 +1162,32 @@ export function App() {
             placeholder={
               seccionActiva === "competiciones"
                 ? "Buscar competición por nombre, país o confederación..."
-                : "Buscar club por nombre, ciudad, país o estadio..."
+                : seccionActiva === "selecciones"
+                  ? "Buscar selección por país o estadio emblemático..."
+                  : "Buscar club por nombre, ciudad, país o estadio..."
             }
             className="flex-1 min-h-[42px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-sm"
           />
 
-          {seccionActiva === "clubes" && competiciones.length > 0 && (
-            <select
-              value={filtroCompeticionClub}
-              onChange={(e) => setFiltroCompeticionClub(e.target.value)}
-              className="min-h-[42px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-sm font-medium"
-            >
-              <option value="todas">Todas las competiciones</option>
-              {competiciones.map((c) => (
-                <option key={String(c.id)} value={String(c.id)}>
-                  {c.nombre}
+          {(seccionActiva === "clubes" || seccionActiva === "selecciones") &&
+            competicionesParaFiltro.length > 0 && (
+              <select
+                value={filtroCompeticionClub}
+                onChange={(e) => setFiltroCompeticionClub(e.target.value)}
+                className="min-h-[42px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-sm font-medium"
+              >
+                <option value="todas">
+                  {seccionActiva === "selecciones"
+                    ? "Todos los torneos de selecciones"
+                    : "Todas las competiciones de clubes"}
                 </option>
-              ))}
-            </select>
-          )}
+                {competicionesParaFiltro.map((c) => (
+                  <option key={String(c.id)} value={String(c.id)}>
+                    {c.nombre}
+                  </option>
+                ))}
+              </select>
+            )}
         </div>
 
         {errorGlobal && (
@@ -987,6 +1209,7 @@ export function App() {
               {competicionesFiltradas.map((comp) => {
                 const totalClubes = contarClubesEnCompeticion(comp);
                 const esElim = esCompeticionEliminatoria(comp.tipo);
+                const esDeSel = esCompeticionDeSelecciones(comp);
 
                 return (
                   <article
@@ -1033,10 +1256,18 @@ export function App() {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-[#6B7280]">Equipos</dt>
+                          <dt className="text-[#6B7280]">
+                            {esDeSel ? "Selecciones" : "Equipos"}
+                          </dt>
                           <dd className="font-bold text-[#1E242B] mt-0.5 tabular-nums">
                             {totalClubes}{" "}
-                            {totalClubes === 1 ? "equipo" : "equipos"}
+                            {esDeSel
+                              ? totalClubes === 1
+                                ? "selección"
+                                : "selecciones"
+                              : totalClubes === 1
+                                ? "equipo"
+                                : "equipos"}
                           </dd>
                         </div>
                       </dl>
@@ -1111,7 +1342,9 @@ export function App() {
                         onClick={() => setCompeticionDetalle(comp)}
                         className="flex-1"
                       >
-                        Detalles y clubes
+                        {esDeSel
+                          ? "Detalles y selecciones"
+                          : "Detalles y clubes"}
                       </Boton>
                       <Boton
                         variante="secondary"
@@ -1150,7 +1383,9 @@ export function App() {
           </section>
         ) : (
           <div className="p-10 text-center bg-white rounded-2xl border border-dashed border-[#C7C1B5] text-sm text-[#5A6577]">
-            No hay clubes que coincidan con el filtro.
+            {seccionActiva === "selecciones"
+              ? "No hay selecciones nacionales que coincidan con el filtro."
+              : "No hay clubes que coincidan con el filtro."}
           </div>
         )}
       </main>
@@ -1223,7 +1458,13 @@ export function App() {
 
       <Modal
         abierto={Boolean(equipoDetalle)}
-        titulo={equipoDetalle?.nombre ?? "Detalle del club"}
+        titulo={
+          equipoDetalle
+            ? obtenerCategoriaEquipo(equipoDetalle) === "seleccion"
+              ? `Selección de ${equipoDetalle.nombre}`
+              : equipoDetalle.nombre
+            : "Detalle del equipo"
+        }
         onCerrar={() => setEquipoDetalle(null)}
       >
         {equipoDetalle && (
@@ -1241,15 +1482,35 @@ export function App() {
 
       <Modal
         abierto={Boolean(equipoEditando)}
-        titulo={equipoEditando === "nuevo" ? "Nuevo club" : "Editar club"}
+        titulo={
+          equipoEditando === "nueva_seleccion"
+            ? "Nueva selección nacional"
+            : equipoEditando === "nuevo_club"
+              ? "Nuevo club"
+              : equipoEditando &&
+                  obtenerCategoriaEquipo(equipoEditando) === "seleccion"
+                ? "Editar selección nacional"
+                : "Editar club"
+        }
         onCerrar={() => setEquipoEditando(null)}
       >
         {equipoEditando && (
           <FormularioEquipo
-            inicial={equipoEditando === "nuevo" ? null : equipoEditando}
+            inicial={
+              equipoEditando === "nuevo_club" ||
+              equipoEditando === "nueva_seleccion"
+                ? null
+                : equipoEditando
+            }
+            categoriaPorDefecto={
+              equipoEditando === "nueva_seleccion" ? "seleccion" : "club"
+            }
             competiciones={competiciones}
             onGuardar={async (datos) => {
-              if (equipoEditando === "nuevo") {
+              if (
+                equipoEditando === "nuevo_club" ||
+                equipoEditando === "nueva_seleccion"
+              ) {
                 await handleCrearEquipo(datos);
                 setEquipoEditando(null);
               } else {
