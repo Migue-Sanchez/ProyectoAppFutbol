@@ -32,6 +32,7 @@ export interface Competicion {
   numeroEquipos?: number;
   tipo: TipoCompeticion;
   activa: boolean;
+  logoUrl?: string;
   ultimoCampeon?: string;
   notas?: string;
   caracteristicas?: string[];
@@ -90,6 +91,15 @@ export interface Equipo {
 }
 
 export type NuevoEquipo = Omit<Equipo, "id">;
+
+export interface ClubCompeticionApi {
+  nombre: string;
+  ciudad?: string;
+  pais?: string;
+  estadio?: string;
+  fechaFundacion?: number;
+  escudoUrl?: string;
+}
 
 export interface InfoEstadioApi {
   nombreEstadio?: string | null;

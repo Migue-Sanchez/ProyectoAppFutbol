@@ -165,6 +165,16 @@
       ],
       "equiposParticipantes": [],
       "id": "PW0XH580eCY"
+    },
+    {
+      "nombre": "UEFA Champions League",
+      "pais": "Europa",
+      "confederacion": "UEFA",
+      "anioFundacion": 1929,
+      "tipo": "torneo_internacional",
+      "activa": true,
+      "ultimoCampeon": "Paris Saint Germain",
+      "id": "vGWpud63xuw"
     }
   ],
   "equipos": [
@@ -1927,6 +1937,34 @@
         }
       ],
       "id": "Xud5RaF5Czk"
+    },
+    {
+      "nombre": "Real Betis Balompie",
+      "ciudad": "Sevilla",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Benito Villamarion",
+      "competicionesIds": [
+        "2"
+      ],
+      "competicionId": "2",
+      "activo": true,
+      "jugadores": [],
+      "id": "JMW7ycVKg30"
+    },
+    {
+      "nombre": "Villarreal",
+      "ciudad": "Villarreal",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "La Ceramica",
+      "competicionesIds": [
+        "2"
+      ],
+      "competicionId": "2",
+      "activo": true,
+      "jugadores": [],
+      "id": "uYElMG-91mk"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

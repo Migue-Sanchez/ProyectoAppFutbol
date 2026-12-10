@@ -1,4 +1,5 @@
 import type {
+  ClubCompeticionApi,
   EstadisticasJugador,
   InfoEstadioApi,
   Jugador,
@@ -44,6 +45,40 @@ const peticionMediaEnCurso = new Map<string, Promise<InfoClubMediaApi>>();
 const cacheJugadores = new Map<string, Jugador[]>();
 const peticionJugadoresEnCurso = new Map<string, Promise<Jugador[]>>();
 const cacheFotosJugadores = new Map<string, string | null>();
+
+const cacheLogosCompeticion = new Map<string, string>();
+const cacheClubesCompeticion = new Map<string, ClubCompeticionApi[]>();
+
+const ALIAS_COMPETICIONES_WIKI: Record<string, { es?: string; en?: string }> = {
+  "copa del rey": { es: "Copa del Rey", en: "Copa del Rey" },
+  "la liga": { es: "Primera División de España", en: "La Liga" },
+  laliga: { es: "Primera División de España", en: "La Liga" },
+  "primera division": { es: "Primera División de España", en: "La Liga" },
+  "segunda division": {
+    es: "Segunda División de España",
+    en: "Segunda División",
+  },
+  "supercopa de espana": {
+    es: "Supercopa de España",
+    en: "Supercopa de España",
+  },
+  "premier league": { es: "Premier League", en: "Premier League" },
+  "serie a": { es: "Serie A (Italia)", en: "Serie A" },
+  bundesliga: { es: "Bundesliga", en: "Bundesliga" },
+  "ligue 1": { es: "Ligue 1", en: "Ligue 1" },
+  "champions league": {
+    es: "Liga de Campeones de la UEFA",
+    en: "UEFA Champions League",
+  },
+  "uefa champions league": {
+    es: "Liga de Campeones de la UEFA",
+    en: "UEFA Champions League",
+  },
+  "europa league": {
+    es: "Liga Europa de la UEFA",
+    en: "UEFA Europa League",
+  },
+};
 
 function claveEquipo(nombre: string): string {
   return nombre.trim().toLowerCase();
@@ -100,6 +135,41 @@ function pareceFotoDeEstadio(url: string, tituloPagina = ""): boolean {
     texto.includes("pitch") ||
     texto.includes("stands") ||
     texto.includes("aerial")
+  );
+}
+
+function pareceLogoDeCompeticion(url: string, nombreArchivo = ""): boolean {
+  const texto = sinTildes(`${url} ${nombreArchivo}`);
+  if (esImagenNoDeseadaParaEstadio(url, nombreArchivo)) return false;
+
+  if (
+    texto.includes("laporta") ||
+    texto.includes("player") ||
+    texto.includes("match") ||
+    texto.includes("final_20") ||
+    texto.includes("celebrat") ||
+    texto.includes("stadium") ||
+    texto.includes("estadio") ||
+    texto.includes("flag_of_") ||
+    texto.includes("bandera")
+  ) {
+    return false;
+  }
+
+  return (
+    texto.includes("logo") ||
+    texto.includes("emblem") ||
+    texto.includes("crest") ||
+    texto.includes("badge") ||
+    texto.includes("wordmark") ||
+    texto.includes("shield") ||
+    texto.includes("copa") ||
+    texto.includes("cup") ||
+    texto.includes("league") ||
+    texto.includes("liga") ||
+    texto.includes("uefa") ||
+    texto.includes("trophy") ||
+    texto.includes("trofeo")
   );
 }
 
@@ -293,6 +363,37 @@ async function buscarArchivoEnCommons(
       const titulo = archivo?.title ?? "";
       if (!fuente) continue;
       if (pareceFotoDeEstadio(fuente, titulo)) {
+        return fuente;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function buscarLogoEnFichaWikipedia(
+  tituloPagina: string,
+  idioma: "es" | "en",
+): Promise<string | null> {
+  const url = `https://${idioma}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(
+    tituloPagina,
+  )}&redirects=1&prop=pageimages|pageprops&piprop=thumbnail|name&pithumbsize=240&origin=*&format=json`;
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const pages = data?.query?.pages;
+    if (!pages || typeof pages !== "object") return null;
+
+    for (const page of Object.values(pages) as Array<{
+      pageimage?: string;
+      thumbnail?: { source?: string };
+    }>) {
+      const fuente = page?.thumbnail?.source;
+      const nombreArchivo = page?.pageimage ?? "";
+      if (fuente && pareceLogoDeCompeticion(fuente, nombreArchivo)) {
         return fuente;
       }
     }
@@ -801,10 +902,6 @@ interface RegistroEstadisticaApi {
   redCards?: number;
 }
 
-/**
- * Consulta estadísticas reales de la temporada en curso (PJ, Goles, Asistencias, Minutos, TA, TR)
- * si está configurado VITE_SEASON_STATS_URL y VITE_SEASON_STATS_API_KEY.
- */
 async function obtenerEstadisticasTemporadaEnCurso(
   nombreEquipo: string,
   jugadores: Jugador[],
@@ -992,4 +1089,210 @@ export async function actualizarEstadisticasPlantilla(
     jugadoresActuales,
     temporadaActual,
   );
+}
+
+export function generarLogoCompeticionSvgDataUrl(
+  nombreCompeticion: string,
+): string {
+  const limpio = nombreCompeticion.trim() || "Torneo";
+  const palabras = limpio.split(/\s+/).filter(Boolean);
+  const siglas =
+    palabras.length >= 2
+      ? `${palabras[0][0]}${palabras[1][0]}`.toUpperCase()
+      : limpio.slice(0, 3).toUpperCase();
+
+  let hash = 0;
+  for (let i = 0; i < limpio.length; i++) {
+    hash = limpio.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const hue = Math.abs(hash) % 360;
+  const color1 = `hsl(${hue}, 52%, 28%)`;
+  const color2 = `hsl(${(hue + 45) % 360}, 65%, 44%)`;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+    <defs>
+      <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${color1}"/>
+        <stop offset="100%" stop-color="${color2}"/>
+      </linearGradient>
+    </defs>
+    <circle cx="64" cy="64" r="56" fill="url(#lg)" stroke="#F6F4EF" stroke-width="5"/>
+    <text x="64" y="73" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="34" font-weight="800" letter-spacing="1.5">${siglas}</text>
+  </svg>`;
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+async function obtenerLogoCompeticionDesdeApiPago(
+  nombreCompeticion: string,
+  paisCompeticion?: string,
+): Promise<string | null> {
+  const baseUrl = (
+    import.meta.env.VITE_SPORTS_API_URL as string | undefined
+  )?.trim();
+  const apiKey = (
+    import.meta.env.VITE_SEASON_STATS_API_KEY as string | undefined
+  )?.trim();
+
+  if (!baseUrl || !apiKey) return null;
+
+  try {
+    const params = new URLSearchParams({ search: nombreCompeticion.trim() });
+    if (paisCompeticion?.trim()) {
+      params.set("country", paisCompeticion.trim());
+    }
+    const res = await fetch(
+      `${baseUrl.replace(/\/$/, "")}/leagues?${params.toString()}`,
+      {
+        headers: { "x-apisports-key": apiKey },
+      },
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    const lista: Array<{ league?: { logo?: string | null } }> = Array.isArray(
+      data?.response,
+    )
+      ? data.response
+      : [];
+    return lista[0]?.league?.logo ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function obtenerLogoCompeticionApi(
+  nombreCompeticion: string,
+  logoUrlManual?: string,
+  paisCompeticion?: string,
+): Promise<string> {
+  if (logoUrlManual?.trim()) {
+    return logoUrlManual.trim();
+  }
+
+  const clave = claveEquipo(nombreCompeticion);
+  if (!clave) {
+    return generarLogoCompeticionSvgDataUrl(nombreCompeticion);
+  }
+
+  if (cacheLogosCompeticion.has(clave)) {
+    return cacheLogosCompeticion.get(clave)!;
+  }
+
+  const storageKey = `logo_comp_v2_${clave}`;
+  const guardado = localStorage.getItem(storageKey);
+  if (guardado) {
+    cacheLogosCompeticion.set(clave, guardado);
+    return guardado;
+  }
+
+  const logoPago = await obtenerLogoCompeticionDesdeApiPago(
+    nombreCompeticion,
+    paisCompeticion,
+  );
+  if (logoPago) {
+    cacheLogosCompeticion.set(clave, logoPago);
+    localStorage.setItem(storageKey, logoPago);
+    return logoPago;
+  }
+
+  const norm = sinTildes(nombreCompeticion.trim());
+  const alias = ALIAS_COMPETICIONES_WIKI[norm];
+
+  const logoWikiDirecto =
+    (alias?.es ? await buscarLogoEnFichaWikipedia(alias.es, "es") : null) ??
+    (alias?.en ? await buscarLogoEnFichaWikipedia(alias.en, "en") : null) ??
+    (await buscarLogoEnFichaWikipedia(nombreCompeticion.trim(), "es")) ??
+    (await buscarLogoEnFichaWikipedia(nombreCompeticion.trim(), "en"));
+
+  if (logoWikiDirecto) {
+    cacheLogosCompeticion.set(clave, logoWikiDirecto);
+    localStorage.setItem(storageKey, logoWikiDirecto);
+    return logoWikiDirecto;
+  }
+
+  const fallbackSvg = generarLogoCompeticionSvgDataUrl(nombreCompeticion);
+  cacheLogosCompeticion.set(clave, fallbackSvg);
+  localStorage.setItem(storageKey, fallbackSvg);
+  return fallbackSvg;
+}
+
+export async function obtenerClubesCompeticionApi(
+  nombreCompeticion: string,
+  paisCompeticion?: string,
+): Promise<ClubCompeticionApi[]> {
+  const clave = `${claveEquipo(nombreCompeticion)}|${claveEquipo(
+    paisCompeticion ?? "",
+  )}`;
+  if (!claveEquipo(nombreCompeticion)) return [];
+
+  if (cacheClubesCompeticion.has(clave)) {
+    return cacheClubesCompeticion.get(clave)!;
+  }
+
+  const storageKey = `clubes_comp_v1_${clave}`;
+  const guardado = localStorage.getItem(storageKey);
+  if (guardado) {
+    try {
+      const parsed = JSON.parse(guardado) as ClubCompeticionApi[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        cacheClubesCompeticion.set(clave, parsed);
+        return parsed;
+      }
+    } catch {
+      localStorage.removeItem(storageKey);
+    }
+  }
+
+  try {
+    const consulta = paisCompeticion?.trim()
+      ? `${nombreCompeticion.trim()} ${paisCompeticion.trim()}`
+      : nombreCompeticion.trim();
+
+    const res = await fetch(
+      `https://www.thesportsdb.com/api/v1/json/123/search_all_teams.php?l=${encodeURIComponent(
+        consulta,
+      )}`,
+    );
+
+    if (res.ok) {
+      const data = await res.json();
+      const teams: Array<{
+        strTeam?: string;
+        strLocation?: string | null;
+        strCountry?: string | null;
+        strStadium?: string | null;
+        intFormedYear?: string | null;
+        strBadge?: string | null;
+        strSport?: string;
+      }> = Array.isArray(data?.teams) ? data.teams : [];
+
+      const clubes = teams
+        .filter((t) => t.strSport === "Soccer" && Boolean(t.strTeam))
+        .slice(0, 24)
+        .map((t) => {
+          const anio = t.intFormedYear ? Number(t.intFormedYear) : NaN;
+          return {
+            nombre: t.strTeam!.trim(),
+            ciudad: t.strLocation?.trim() || undefined,
+            pais: t.strCountry?.trim() || paisCompeticion?.trim() || undefined,
+            estadio: t.strStadium?.trim() || undefined,
+            fechaFundacion:
+              Number.isFinite(anio) && anio > 1800 && anio <= 2026
+                ? anio
+                : undefined,
+            escudoUrl: t.strBadge?.trim() || undefined,
+          };
+        });
+
+      if (clubes.length > 0) {
+        cacheClubesCompeticion.set(clave, clubes);
+        localStorage.setItem(storageKey, JSON.stringify(clubes));
+        return clubes;
+      }
+    }
+  } catch {
+    // Devolver vacío si falla la consulta
+  }
+
+  return [];
 }

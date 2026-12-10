@@ -1,165 +1,625 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { competicionesApi, equiposApi } from "../services/api";
-import {
-  ETIQUETAS_TIPO,
-  TIPOS_COMPETICION,
-  type Competicion,
-  type Equipo,
-  type NuevaCompeticion,
-  type NuevoEquipo,
-  type TipoCompeticion,
+import type {
+  ClubCompeticionApi,
+  Competicion,
+  Equipo,
+  NuevaCompeticion,
+  NuevoEquipo,
+  TipoCompeticion,
 } from "../types/Competicion";
+import { ETIQUETAS_TIPO, TIPOS_COMPETICION } from "../types/Competicion";
 import { Boton } from "../componentes/Boton";
-import { Modal } from "../componentes/Modal";
+import { CompeticionDetalle } from "../componentes/CompeticionDetalle";
 import { EquipoCard } from "../componentes/EquipoCard";
 import { EquipoDetalle } from "../componentes/EquipoDetalle";
-import { EquipoFormulario } from "../componentes/EquipoFormulario";
-import { BanderaPais, EscudoIniciales } from "../componentes/Visuales";
+import { LogoCompeticion } from "../componentes/LogoCompeticion";
+import { BanderaPais } from "../componentes/Visuales";
 
-type SeccionActiva = "competiciones" | "equipos";
-type ModoVista = "cards" | "tabla";
+const API_BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim() ||
+  "http://localhost:3000";
 
-const STORAGE_FAVORITAS_KEY = "competiciones_favoritas_v1";
-
-function leerFavoritasIniciales(): string[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_FAVORITAS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.map(String) : [];
-  } catch {
-    return [];
-  }
+interface ModalProps {
+  abierto: boolean;
+  titulo: string;
+  onCerrar: () => void;
+  children: React.ReactNode;
 }
 
-function obtenerIdsCompeticionesEquipo(equipo: Equipo): string[] {
-  if (
-    Array.isArray(equipo.competicionesIds) &&
-    equipo.competicionesIds.length > 0
-  ) {
-    return equipo.competicionesIds.map(String);
+function Modal({ abierto, titulo, onCerrar, children }: ModalProps) {
+  useEffect(() => {
+    if (!abierto) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onCerrar();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [abierto, onCerrar]);
+
+  if (!abierto) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E242B]/60 backdrop-blur-[1px]"
+      onClick={onCerrar}
+      role="dialog"
+      aria-modal="true"
+      aria-label={titulo}
+    >
+      <div
+        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#FAF8F3] border border-[#E2DDD2] shadow-2xl p-5 sm:p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-4 pb-4 mb-5 border-b border-[#E2DDD2]">
+          <h2 className="text-lg sm:text-xl font-bold text-[#143D32]">
+            {titulo}
+          </h2>
+          <button
+            type="button"
+            onClick={onCerrar}
+            className="w-9 h-9 rounded-lg bg-[#EFECE4] hover:bg-[#E2DDD2] text-[#1E242B] font-bold flex items-center justify-center cursor-pointer"
+            aria-label="Cerrar ventana"
+          >
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+interface FormularioCompeticionProps {
+  inicial?: Competicion | null;
+  onGuardar: (datos: NuevaCompeticion) => Promise<void>;
+  onCancelar: () => void;
+}
+
+function FormularioCompeticion({
+  inicial,
+  onGuardar,
+  onCancelar,
+}: FormularioCompeticionProps) {
+  const [nombre, setNombre] = useState(inicial?.nombre ?? "");
+  const [pais, setPais] = useState(inicial?.pais ?? "España");
+  const [confederacion, setConfederacion] = useState(
+    inicial?.confederacion ?? "UEFA",
+  );
+  const [anioFundacion, setAnioFundacion] = useState(
+    String(inicial?.anioFundacion ?? 1929),
+  );
+  const [tipo, setTipo] = useState<TipoCompeticion>(inicial?.tipo ?? "liga");
+  const [activa, setActiva] = useState<boolean>(inicial?.activa ?? true);
+  const [logoUrl, setLogoUrl] = useState(inicial?.logoUrl ?? "");
+  const [ultimoCampeon, setUltimoCampeon] = useState(
+    inicial?.ultimoCampeon ?? "",
+  );
+  const [notas, setNotas] = useState(inicial?.notas ?? "");
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!nombre.trim()) {
+      setError("El nombre de la competición es obligatorio.");
+      return;
+    }
+    setGuardando(true);
+    setError(null);
+    try {
+      await onGuardar({
+        nombre: nombre.trim(),
+        pais: pais.trim() || "España",
+        confederacion: confederacion.trim() || undefined,
+        anioFundacion: Number(anioFundacion) || 1900,
+        tipo,
+        activa,
+        logoUrl: logoUrl.trim() || undefined,
+        ultimoCampeon: ultimoCampeon.trim() || undefined,
+        notas: notas.trim() || undefined,
+        numeroEquipos: inicial?.numeroEquipos,
+        caracteristicas: inicial?.caracteristicas,
+        equiposParticipantes: inicial?.equiposParticipantes,
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo guardar la competición.",
+      );
+    } finally {
+      setGuardando(false);
+    }
   }
-  if (equipo.competicionId !== undefined && equipo.competicionId !== null) {
-    return [String(equipo.competicionId)];
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+      {error && (
+        <div className="p-3 rounded-lg bg-[#882938]/10 border border-[#882938]/30 text-sm text-[#882938] font-medium">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Nombre *
+          </label>
+          <input
+            type="text"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Ej. Primera División"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            País
+          </label>
+          <input
+            type="text"
+            value={pais}
+            onChange={(e) => setPais(e.target.value)}
+            placeholder="Ej. España"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Tipo de competición
+          </label>
+          <select
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value as TipoCompeticion)}
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          >
+            {TIPOS_COMPETICION.map((t) => (
+              <option key={t} value={t}>
+                {ETIQUETAS_TIPO[t]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Año de fundación
+          </label>
+          <input
+            type="number"
+            value={anioFundacion}
+            onChange={(e) => setAnioFundacion(e.target.value)}
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Confederación
+          </label>
+          <input
+            type="text"
+            value={confederacion}
+            onChange={(e) => setConfederacion(e.target.value)}
+            placeholder="Ej. UEFA"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Último campeón
+          </label>
+          <input
+            type="text"
+            value={ultimoCampeon}
+            onChange={(e) => setUltimoCampeon(e.target.value)}
+            placeholder="Opcional"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+          URL del logo (opcional; si se deja vacío se busca en API)
+        </label>
+        <input
+          type="url"
+          value={logoUrl}
+          onChange={(e) => setLogoUrl(e.target.value)}
+          placeholder="https://..."
+          className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+          Notas
+        </label>
+        <textarea
+          rows={3}
+          value={notas}
+          onChange={(e) => setNotas(e.target.value)}
+          placeholder="Formato, clasificación, observaciones..."
+          className="w-full p-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+        />
+      </div>
+
+      <label className="inline-flex items-center gap-2 text-sm font-medium text-[#1E242B] cursor-pointer">
+        <input
+          type="checkbox"
+          checked={activa}
+          onChange={(e) => setActiva(e.target.checked)}
+          className="rounded border-[#C7C1B5]"
+        />
+        Competición activa en la temporada actual
+      </label>
+
+      <div className="flex justify-end gap-2 pt-3 border-t border-[#E2DDD2]">
+        <Boton type="button" variante="secondary" onClick={onCancelar}>
+          Cancelar
+        </Boton>
+        <Boton type="submit" variante="primary" cargando={guardando}>
+          {guardando ? "Guardando..." : "Guardar competición"}
+        </Boton>
+      </div>
+    </form>
+  );
+}
+
+interface FormularioEquipoProps {
+  inicial?: Equipo | null;
+  competiciones: Competicion[];
+  onGuardar: (datos: NuevoEquipo) => Promise<void>;
+  onCancelar: () => void;
+}
+
+function FormularioEquipo({
+  inicial,
+  competiciones,
+  onGuardar,
+  onCancelar,
+}: FormularioEquipoProps) {
+  const [nombre, setNombre] = useState(inicial?.nombre ?? "");
+  const [ciudad, setCiudad] = useState(inicial?.ciudad ?? "");
+  const [pais, setPais] = useState(inicial?.pais ?? "España");
+  const [estadio, setEstadio] = useState(inicial?.estadio ?? "");
+  const [fechaFuncadion, setFechaFuncadion] = useState(
+    String(inicial?.fechaFuncadion ?? 1900),
+  );
+  const [activo, setActivo] = useState<boolean>(inicial?.activo ?? true);
+  const [escudoUrl, setEscudoUrl] = useState(inicial?.escudoUrl ?? "");
+  const [estadioUrl, setEstadioUrl] = useState(inicial?.estadioUrl ?? "");
+  const [seleccionadas, setSeleccionadas] = useState<string[]>(() => {
+    const base =
+      inicial?.competicionesIds ??
+      (inicial?.competicionId !== undefined ? [inicial.competicionId] : []);
+    return base.map(String);
+  });
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function alternarCompeticion(idStr: string) {
+    setSeleccionadas((prev) =>
+      prev.includes(idStr) ? prev.filter((x) => x !== idStr) : [...prev, idStr],
+    );
   }
-  return [];
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!nombre.trim()) {
+      setError("El nombre del club es obligatorio.");
+      return;
+    }
+    setGuardando(true);
+    setError(null);
+    try {
+      const idsComp: Competicion["id"][] = seleccionadas.map((s) => {
+        const encontrada = competiciones.find((c) => String(c.id) === s);
+        return encontrada ? encontrada.id : s;
+      });
+
+      await onGuardar({
+        nombre: nombre.trim(),
+        ciudad: ciudad.trim() || "Por confirmar",
+        pais: pais.trim() || "España",
+        estadio: estadio.trim() || `Estadio de ${nombre.trim()}`,
+        fechaFuncadion: Number(fechaFuncadion) || 1900,
+        activo,
+        escudoUrl: escudoUrl.trim() || undefined,
+        estadioUrl: estadioUrl.trim() || undefined,
+        competicionId: idsComp[0],
+        competicionesIds: idsComp,
+        jugadores: inicial?.jugadores ?? [],
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo guardar el club.",
+      );
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+      {error && (
+        <div className="p-3 rounded-lg bg-[#882938]/10 border border-[#882938]/30 text-sm text-[#882938] font-medium">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Nombre del club *
+          </label>
+          <input
+            type="text"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            placeholder="Ej. Real Madrid CF"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Ciudad
+          </label>
+          <input
+            type="text"
+            value={ciudad}
+            onChange={(e) => setCiudad(e.target.value)}
+            placeholder="Ej. Madrid"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            País
+          </label>
+          <input
+            type="text"
+            value={pais}
+            onChange={(e) => setPais(e.target.value)}
+            placeholder="Ej. España"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Estadio
+          </label>
+          <input
+            type="text"
+            value={estadio}
+            onChange={(e) => setEstadio(e.target.value)}
+            placeholder="Ej. Santiago Bernabéu"
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            Año de fundación
+          </label>
+          <input
+            type="number"
+            value={fechaFuncadion}
+            onChange={(e) => setFechaFuncadion(e.target.value)}
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div className="flex items-end pb-2">
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-[#1E242B] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={activo}
+              onChange={(e) => setActivo(e.target.checked)}
+              className="rounded border-[#C7C1B5]"
+            />
+            Club activo
+          </label>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            URL escudo (opcional)
+          </label>
+          <input
+            type="url"
+            value={escudoUrl}
+            onChange={(e) => setEscudoUrl(e.target.value)}
+            placeholder="https://..."
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-1">
+            URL foto estadio (opcional)
+          </label>
+          <input
+            type="url"
+            value={estadioUrl}
+            onChange={(e) => setEstadioUrl(e.target.value)}
+            placeholder="https://..."
+            className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
+          />
+        </div>
+      </div>
+
+      {competiciones.length > 0 && (
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#4A5568] mb-2">
+            Competiciones asociadas
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {competiciones.map((comp) => {
+              const idStr = String(comp.id);
+              const marcada = seleccionadas.includes(idStr);
+              return (
+                <button
+                  key={idStr}
+                  type="button"
+                  onClick={() => alternarCompeticion(idStr)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                    marcada
+                      ? "bg-[#143D32] text-white border-[#143D32]"
+                      : "bg-white text-[#1E242B] border-[#D4CFC3] hover:bg-[#EFECE4]"
+                  }`}
+                >
+                  {comp.nombre}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="flex justify-end gap-2 pt-3 border-t border-[#E2DDD2]">
+        <Boton type="button" variante="secondary" onClick={onCancelar}>
+          Cancelar
+        </Boton>
+        <Boton type="submit" variante="primary" cargando={guardando}>
+          {guardando ? "Guardando..." : "Guardar club"}
+        </Boton>
+      </div>
+    </form>
+  );
 }
 
 export function App() {
-  const [seccionActiva, setSeccionActiva] =
-    useState<SeccionActiva>("competiciones");
-  const [modoVista, setModoVista] = useState<ModoVista>("cards");
-
+  const [seccionActiva, setSeccionActiva] = useState<
+    "competiciones" | "clubes"
+  >("competiciones");
   const [competiciones, setCompeticiones] = useState<Competicion[]>([]);
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [cargando, setCargando] = useState(true);
-  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const [errorGlobal, setErrorGlobal] = useState<string | null>(null);
 
-  const [favoritas, setFavoritas] = useState<string[]>(leerFavoritasIniciales);
-
-  const [busquedaComp, setBusquedaComp] = useState("");
-  const [filtroTipo, setFiltroTipo] = useState<TipoCompeticion | "todas">(
-    "todas",
-  );
-  const [soloActivas, setSoloActivas] = useState(false);
-  const [soloFavoritas, setSoloFavoritas] = useState(false);
-
-  const [busquedaEquipo, setBusquedaEquipo] = useState("");
-  const [filtroCompeticionEquipo, setFiltroCompeticionEquipo] =
+  const [busqueda, setBusqueda] = useState("");
+  const [filtroCompeticionClub, setFiltroCompeticionClub] =
     useState<string>("todas");
-  const [soloEquiposActivos, setSoloEquiposActivos] = useState(false);
 
-  const [modalNuevaCompAbierto, setModalNuevaCompAbierto] = useState(false);
-  const [competicionEditando, setCompeticionEditando] =
-    useState<Competicion | null>(null);
   const [competicionDetalle, setCompeticionDetalle] =
     useState<Competicion | null>(null);
+  const [competicionEditando, setCompeticionEditando] = useState<
+    Competicion | null | "nueva"
+  >(null);
 
-  const [modalNuevoEquipoAbierto, setModalNuevoEquipoAbierto] = useState(false);
-  const [equipoEditando, setEquipoEditando] = useState<Equipo | null>(null);
   const [equipoDetalle, setEquipoDetalle] = useState<Equipo | null>(null);
+  const [equipoEditando, setEquipoEditando] = useState<Equipo | null | "nuevo">(
+    null,
+  );
 
-  const cargarDatos = useCallback(async (signal?: AbortSignal) => {
+  const cargarDatos = useCallback(async () => {
     setCargando(true);
-    setErrorCarga(null);
+    setErrorGlobal(null);
     try {
-      const [listaCompeticiones, listaEquipos] = await Promise.all([
-        competicionesApi.getAll(signal),
-        equiposApi.getAll(signal),
+      const [resComp, resEq] = await Promise.all([
+        fetch(`${API_BASE_URL}/competiciones`),
+        fetch(`${API_BASE_URL}/equipos`),
       ]);
-      if (signal?.aborted) return;
-      setCompeticiones(listaCompeticiones);
-      setEquipos(listaEquipos);
+      if (!resComp.ok || !resEq.ok) {
+        throw new Error(
+          `No se pudo conectar con la API (${API_BASE_URL}). Comprueba que json-server esté ejecutándose.`,
+        );
+      }
+      const [dataComp, dataEq] = (await Promise.all([
+        resComp.json(),
+        resEq.json(),
+      ])) as [Competicion[], Equipo[]];
+
+      setCompeticiones(Array.isArray(dataComp) ? dataComp : []);
+      setEquipos(Array.isArray(dataEq) ? dataEq : []);
     } catch (err) {
-      if (signal?.aborted) return;
-      setErrorCarga(
-        err instanceof Error
-          ? err.message
-          : "No se pudieron cargar los datos de la API.",
+      setErrorGlobal(
+        err instanceof Error ? err.message : "Error cargando datos iniciales.",
       );
     } finally {
-      if (!signal?.aborted) {
-        setCargando(false);
-      }
+      setCargando(false);
     }
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void cargarDatos(controller.signal);
-    return () => controller.abort();
+    void cargarDatos();
   }, [cargarDatos]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_FAVORITAS_KEY, JSON.stringify(favoritas));
-    } catch {
-      // Ignorar errores de almacenamiento si el navegador restringe localStorage
-    }
-  }, [favoritas]);
-
-  function toggleFavorita(id: Competicion["id"]) {
-    const clave = String(id);
-    setFavoritas((prev) =>
-      prev.includes(clave)
-        ? prev.filter((item) => item !== clave)
-        : [...prev, clave],
+    if (!equipoDetalle) return;
+    const actualizado = equipos.find(
+      (e) => String(e.id) === String(equipoDetalle.id),
     );
-  }
+    if (actualizado) {
+      setEquipoDetalle(actualizado);
+    }
+  }, [equipos, equipoDetalle]);
+
+  useEffect(() => {
+    if (!competicionDetalle) return;
+    const actualizada = competiciones.find(
+      (c) => String(c.id) === String(competicionDetalle.id),
+    );
+    if (actualizada) {
+      setCompeticionDetalle(actualizada);
+    }
+  }, [competiciones, competicionDetalle]);
 
   async function handleCrearCompeticion(datos: NuevaCompeticion) {
-    const creada = await competicionesApi.create(datos);
+    const res = await fetch(`${API_BASE_URL}/competiciones`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+    if (!res.ok) throw new Error("Error al crear la competición.");
+    const creada = (await res.json()) as Competicion;
     setCompeticiones((prev) => [...prev, creada]);
-    setModalNuevaCompAbierto(false);
+    setCompeticionEditando(null);
   }
 
-  async function handleActualizarCompeticion(
+  async function handleGuardarCompeticion(
     id: Competicion["id"],
     datos: NuevaCompeticion,
   ) {
-    const actualizada = await competicionesApi.update(id, datos);
+    const res = await fetch(`${API_BASE_URL}/competiciones/${String(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+    if (!res.ok) throw new Error("Error al actualizar la competición.");
+    const actualizada = (await res.json()) as Competicion;
     setCompeticiones((prev) =>
       prev.map((c) => (String(c.id) === String(id) ? actualizada : c)),
     );
-    setCompeticionEditando(null);
-    setCompeticionDetalle((prev) =>
-      prev && String(prev.id) === String(id) ? actualizada : prev,
-    );
+    if (
+      competicionEditando &&
+      competicionEditando !== "nueva" &&
+      String(competicionEditando.id) === String(id)
+    ) {
+      setCompeticionEditando(null);
+    }
   }
 
   async function handleEliminarCompeticion(comp: Competicion) {
-    if (
-      !window.confirm(
-        `¿Seguro que deseas eliminar la competición "${comp.nombre}"?`,
-      )
-    ) {
-      return;
-    }
-    await competicionesApi.remove(comp.id);
+    const res = await fetch(
+      `${API_BASE_URL}/competiciones/${String(comp.id)}`,
+      { method: "DELETE" },
+    );
+    if (!res.ok) return;
     setCompeticiones((prev) =>
       prev.filter((c) => String(c.id) !== String(comp.id)),
     );
-    setFavoritas((prev) => prev.filter((id) => id !== String(comp.id)));
     if (
       competicionDetalle &&
       String(competicionDetalle.id) === String(comp.id)
@@ -168,128 +628,204 @@ export function App() {
     }
   }
 
-  async function handleCrearEquipo(datos: NuevoEquipo) {
-    const creado = await equiposApi.create(datos);
+  async function handleCrearEquipo(datos: NuevoEquipo): Promise<Equipo> {
+    const res = await fetch(`${API_BASE_URL}/equipos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+    if (!res.ok) throw new Error("Error al crear el club.");
+    const creado = (await res.json()) as Equipo;
     setEquipos((prev) => [...prev, creado]);
-    setModalNuevoEquipoAbierto(false);
+    return creado;
   }
 
-  async function handleActualizarEquipo(id: Equipo["id"], datos: NuevoEquipo) {
-    const actualizado = await equiposApi.update(id, datos);
+  async function handleGuardarEquipo(
+    id: Equipo["id"],
+    datos: NuevoEquipo,
+  ): Promise<Equipo> {
+    const res = await fetch(`${API_BASE_URL}/equipos/${String(id)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+    if (!res.ok) throw new Error("Error al actualizar el club.");
+    const actualizado = (await res.json()) as Equipo;
     setEquipos((prev) =>
-      prev.map((eq) => (String(eq.id) === String(id) ? actualizado : eq)),
+      prev.map((e) => (String(e.id) === String(id) ? actualizado : e)),
     );
-    setEquipoEditando(null);
-    setEquipoDetalle((prev) =>
-      prev && String(prev.id) === String(id) ? actualizado : prev,
-    );
+    return actualizado;
   }
 
   async function handleEliminarEquipo(equipo: Equipo) {
-    if (
-      !window.confirm(`¿Seguro que deseas eliminar el club "${equipo.nombre}"?`)
-    ) {
-      return;
-    }
-    await equiposApi.remove(equipo.id);
+    const res = await fetch(`${API_BASE_URL}/equipos/${String(equipo.id)}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) return;
     setEquipos((prev) =>
-      prev.filter((eq) => String(eq.id) !== String(equipo.id)),
+      prev.filter((e) => String(e.id) !== String(equipo.id)),
     );
     if (equipoDetalle && String(equipoDetalle.id) === String(equipo.id)) {
       setEquipoDetalle(null);
     }
   }
 
-  const competicionesFiltradas = useMemo(() => {
-    const q = busquedaComp.trim().toLowerCase();
-    return competiciones.filter((comp) => {
-      if (soloFavoritas && !favoritas.includes(String(comp.id))) {
-        return false;
-      }
-      if (soloActivas && !comp.activa) {
-        return false;
-      }
-      if (filtroTipo !== "todas" && comp.tipo !== filtroTipo) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        comp.nombre.toLowerCase().includes(q) ||
-        comp.pais.toLowerCase().includes(q) ||
-        (comp.confederacion ?? "").toLowerCase().includes(q) ||
-        (comp.ultimoCampeon ?? "").toLowerCase().includes(q)
+  async function handleSincronizarClubesCompeticion(
+    competicion: Competicion,
+    clubesApi: ClubCompeticionApi[],
+    nombreClubManual?: string,
+    idClubQuitar?: Equipo["id"],
+  ) {
+    const compId = competicion.id;
+    const compIdStr = String(compId);
+
+    if (idClubQuitar !== undefined) {
+      const objetivo = equipos.find(
+        (e) => String(e.id) === String(idClubQuitar),
       );
-    });
-  }, [
-    competiciones,
-    busquedaComp,
-    filtroTipo,
-    soloActivas,
-    soloFavoritas,
-    favoritas,
-  ]);
+      if (!objetivo) return;
+      const restantes = (
+        objetivo.competicionesIds ??
+        (objetivo.competicionId !== undefined ? [objetivo.competicionId] : [])
+      ).filter((id) => String(id) !== compIdStr);
+
+      const { id: _id, ...resto } = objetivo;
+      await handleGuardarEquipo(objetivo.id, {
+        ...resto,
+        competicionesIds: restantes,
+        competicionId: restantes[0],
+      });
+      return;
+    }
+
+    const candidatos: ClubCompeticionApi[] =
+      clubesApi.length > 0
+        ? clubesApi
+        : nombreClubManual?.trim()
+          ? [{ nombre: nombreClubManual.trim(), pais: competicion.pais }]
+          : [];
+
+    let listaActual = [...equipos];
+
+    for (const cand of candidatos) {
+      const existente = listaActual.find(
+        (e) =>
+          e.nombre.trim().toLowerCase() === cand.nombre.trim().toLowerCase(),
+      );
+
+      if (existente) {
+        const idsActuales = new Set(
+          (
+            existente.competicionesIds ??
+            (existente.competicionId !== undefined
+              ? [existente.competicionId]
+              : [])
+          ).map(String),
+        );
+        idsActuales.add(compIdStr);
+
+        const { id: _id, ...resto } = existente;
+        const actualizado = await handleGuardarEquipo(existente.id, {
+          ...resto,
+          competicionId: existente.competicionId ?? compId,
+          competicionesIds: Array.from(idsActuales),
+          escudoUrl: existente.escudoUrl || cand.escudoUrl,
+        });
+        listaActual = listaActual.map((item) =>
+          String(item.id) === String(actualizado.id) ? actualizado : item,
+        );
+      } else {
+        const creado = await handleCrearEquipo({
+          nombre: cand.nombre.trim(),
+          ciudad: cand.ciudad?.trim() || competicion.pais || "Por confirmar",
+          pais: cand.pais?.trim() || competicion.pais || "España",
+          estadio: cand.estadio?.trim() || `Estadio de ${cand.nombre.trim()}`,
+          fechaFuncadion: cand.fechaFundacion ?? 1900,
+          activo: true,
+          escudoUrl: cand.escudoUrl,
+          competicionId: compId,
+          competicionesIds: [compId],
+          jugadores: [],
+        });
+        listaActual = [...listaActual, creado];
+      }
+    }
+  }
+
+  const competicionesFiltradas = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    if (!q) return competiciones;
+    return competiciones.filter(
+      (c) =>
+        c.nombre.toLowerCase().includes(q) ||
+        c.pais.toLowerCase().includes(q) ||
+        (c.confederacion ?? "").toLowerCase().includes(q),
+    );
+  }, [competiciones, busqueda]);
 
   const equiposFiltrados = useMemo(() => {
-    const q = busquedaEquipo.trim().toLowerCase();
-    return equipos.filter((equipo) => {
-      if (soloEquiposActivos && !equipo.activo) {
-        return false;
+    const q = busqueda.trim().toLowerCase();
+    return equipos.filter((eq) => {
+      if (filtroCompeticionClub !== "todas") {
+        const ids = (
+          eq.competicionesIds ??
+          (eq.competicionId !== undefined ? [eq.competicionId] : [])
+        ).map(String);
+        if (!ids.includes(filtroCompeticionClub)) return false;
       }
-      if (filtroCompeticionEquipo !== "todas") {
-        const idsComp = obtenerIdsCompeticionesEquipo(equipo);
-        if (!idsComp.includes(filtroCompeticionEquipo)) {
-          return false;
-        }
-      }
+
       if (!q) return true;
-      const nombresJugadores = (equipo.jugadores ?? [])
-        .map((j) => j.nombre.toLowerCase())
-        .join(" ");
       return (
-        equipo.nombre.toLowerCase().includes(q) ||
-        equipo.ciudad.toLowerCase().includes(q) ||
-        equipo.pais.toLowerCase().includes(q) ||
-        equipo.estadio.toLowerCase().includes(q) ||
-        nombresJugadores.includes(q)
+        eq.nombre.toLowerCase().includes(q) ||
+        eq.ciudad.toLowerCase().includes(q) ||
+        eq.pais.toLowerCase().includes(q) ||
+        eq.estadio.toLowerCase().includes(q)
       );
     });
-  }, [equipos, busquedaEquipo, filtroCompeticionEquipo, soloEquiposActivos]);
+  }, [equipos, busqueda, filtroCompeticionClub]);
 
-  const mapaNombresCompeticiones = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const comp of competiciones) {
-      map.set(String(comp.id), comp.nombre);
-    }
-    return map;
-  }, [competiciones]);
+  function contarClubesEnCompeticion(comp: Competicion): number {
+    const compIdStr = String(comp.id);
+    const idsEnEquipos = new Set(
+      equipos
+        .filter((eq) => {
+          const ids = (
+            eq.competicionesIds ??
+            (eq.competicionId !== undefined ? [eq.competicionId] : [])
+          ).map(String);
+          return ids.includes(compIdStr);
+        })
+        .map((eq) => eq.nombre.trim().toLowerCase()),
+    );
+
+    if (idsEnEquipos.size > 0) return idsEnEquipos.size;
+    return Array.isArray(comp.equiposParticipantes)
+      ? comp.equiposParticipantes.length
+      : 0;
+  }
 
   return (
-    <div className="min-h-screen bg-[#F6F4EF] text-[#1E242B]">
-      <header className="bg-[#143D32] text-white border-b border-black/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div className="min-h-screen bg-[#FAF8F3] text-[#1E242B]">
+      <header className="sticky top-0 z-30 bg-[#143D32] text-white border-b border-[#0E2B23] shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-widest text-white/75 font-semibold">
-              Gestión deportiva · Fútbol europeo e internacional
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-              Competiciones y Clubes
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+              Gestión de Competiciones y Clubes
             </h1>
+            <p className="text-xs text-[#D1FAE5]">
+              Logos de torneos, importación de clubes a competiciones y
+              plantillas con estadísticas de temporada
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div
-              role="tablist"
-              aria-label="Secciones de la aplicación"
-              className="inline-flex rounded-xl bg-black/25 p-1 border border-white/15"
-            >
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl bg-[#0D2921] p-1 border border-white/15">
               <button
                 type="button"
-                role="tab"
-                aria-selected={seccionActiva === "competiciones"}
                 onClick={() => setSeccionActiva("competiciones")}
-                className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
                   seccionActiva === "competiciones"
-                    ? "bg-[#F6F4EF] text-[#143D32] shadow-sm"
+                    ? "bg-[#FAF8F3] text-[#143D32]"
                     : "text-white/85 hover:text-white"
                 }`}
               >
@@ -297,12 +833,10 @@ export function App() {
               </button>
               <button
                 type="button"
-                role="tab"
-                aria-selected={seccionActiva === "equipos"}
-                onClick={() => setSeccionActiva("equipos")}
-                className={`min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${
-                  seccionActiva === "equipos"
-                    ? "bg-[#F6F4EF] text-[#143D32] shadow-sm"
+                onClick={() => setSeccionActiva("clubes")}
+                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                  seccionActiva === "clubes"
+                    ? "bg-[#FAF8F3] text-[#143D32]"
                     : "text-white/85 hover:text-white"
                 }`}
               >
@@ -313,14 +847,14 @@ export function App() {
             {seccionActiva === "competiciones" ? (
               <Boton
                 variante="primary"
-                onClick={() => setModalNuevaCompAbierto(true)}
+                onClick={() => setCompeticionEditando("nueva")}
               >
                 + Nueva competición
               </Boton>
             ) : (
               <Boton
                 variante="primary"
-                onClick={() => setModalNuevoEquipoAbierto(true)}
+                onClick={() => setEquipoEditando("nuevo")}
               >
                 + Nuevo club
               </Boton>
@@ -329,629 +863,157 @@ export function App() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        {errorCarga && (
-          <div className="p-4 rounded-2xl bg-[#882938]/10 border border-[#882938]/30 text-[#882938] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="font-bold text-sm">Error al conectar con la API</p>
-              <p className="text-xs mt-0.5">{errorCarga}</p>
-            </div>
-            <Boton variante="danger" onClick={() => void cargarDatos()}>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#E2DDD2] shadow-2xs">
+          <input
+            type="search"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder={
+              seccionActiva === "competiciones"
+                ? "Buscar competición por nombre, país o confederación..."
+                : "Buscar club por nombre, ciudad, país o estadio..."
+            }
+            className="flex-1 min-h-[42px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-sm"
+          />
+
+          {seccionActiva === "clubes" && competiciones.length > 0 && (
+            <select
+              value={filtroCompeticionClub}
+              onChange={(e) => setFiltroCompeticionClub(e.target.value)}
+              className="min-h-[42px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-sm font-medium"
+            >
+              <option value="todas">Todas las competiciones</option>
+              {competiciones.map((c) => (
+                <option key={String(c.id)} value={String(c.id)}>
+                  {c.nombre}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        {errorGlobal && (
+          <div className="p-4 rounded-2xl bg-[#882938]/10 border border-[#882938]/30 text-sm text-[#882938] flex items-center justify-between gap-4">
+            <span>{errorGlobal}</span>
+            <Boton variante="secondary" onClick={() => void cargarDatos()}>
               Reintentar
             </Boton>
           </div>
         )}
 
         {cargando ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="h-64 rounded-2xl bg-white/70 border border-[#E2DDD2] animate-pulse p-5"
-              />
-            ))}
+          <div className="p-12 text-center text-sm text-[#5A6577] bg-white rounded-2xl border border-[#E2DDD2]">
+            Cargando datos...
           </div>
         ) : seccionActiva === "competiciones" ? (
-          <section className="space-y-6">
-            <div className="p-4 rounded-2xl bg-white border border-[#E2DDD2] shadow-xs space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div className="md:col-span-5">
-                  <label className="sr-only" htmlFor="buscar-comp">
-                    Buscar competición
-                  </label>
-                  <input
-                    id="buscar-comp"
-                    type="search"
-                    value={busquedaComp}
-                    onChange={(e) => setBusquedaComp(e.target.value)}
-                    placeholder="Buscar competición por nombre, país o confederación..."
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#F6F4EF]/60 text-sm"
-                  />
-                </div>
-
-                <div className="md:col-span-4">
-                  <label className="sr-only" htmlFor="filtro-tipo">
-                    Filtrar por formato
-                  </label>
-                  <select
-                    id="filtro-tipo"
-                    value={filtroTipo}
-                    onChange={(e) =>
-                      setFiltroTipo(e.target.value as TipoCompeticion | "todas")
-                    }
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#F6F4EF]/60 text-sm"
+          competicionesFiltradas.length > 0 ? (
+            <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {competicionesFiltradas.map((comp) => {
+                const totalClubes = contarClubesEnCompeticion(comp);
+                return (
+                  <article
+                    key={String(comp.id)}
+                    className="bg-white rounded-2xl border border-[#E2DDD2] shadow-sm p-5 flex flex-col justify-between gap-4 transition hover:shadow-md"
                   >
-                    <option value="todas">Todos los formatos</option>
-                    {TIPOS_COMPETICION.map((tipo) => (
-                      <option key={tipo} value={tipo}>
-                        {ETIQUETAS_TIPO[tipo]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="md:col-span-3 flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setModoVista("cards")}
-                    className={`min-h-[44px] px-3.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                      modoVista === "cards"
-                        ? "bg-[#143D32] text-white border-[#143D32]"
-                        : "bg-[#F6F4EF] text-[#1E242B] border-[#C7C1B5]"
-                    }`}
-                  >
-                    Tarjetas
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setModoVista("tabla")}
-                    className={`min-h-[44px] px-3.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                      modoVista === "tabla"
-                        ? "bg-[#143D32] text-white border-[#143D32]"
-                        : "bg-[#F6F4EF] text-[#1E242B] border-[#C7C1B5]"
-                    }`}
-                  >
-                    Tabla
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFECE4]">
-                <div className="flex flex-wrap items-center gap-4">
-                  <label className="flex items-center gap-2 min-h-[38px] text-xs font-semibold cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={soloActivas}
-                      onChange={(e) => setSoloActivas(e.target.checked)}
-                      className="w-4 h-4 accent-[#143D32]"
-                    />
-                    Solo activas
-                  </label>
-
-                  <label className="flex items-center gap-2 min-h-[38px] text-xs font-semibold cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={soloFavoritas}
-                      onChange={(e) => setSoloFavoritas(e.target.checked)}
-                      className="w-4 h-4 accent-[#B45309]"
-                    />
-                    Solo favoritas ({favoritas.length})
-                  </label>
-                </div>
-
-                <span className="text-xs text-[#5A6577]">
-                  Mostrando <strong>{competicionesFiltradas.length}</strong> de{" "}
-                  {competiciones.length} competiciones
-                </span>
-              </div>
-            </div>
-
-            {competicionesFiltradas.length === 0 ? (
-              <div className="p-10 rounded-2xl bg-white border border-[#E2DDD2] text-center space-y-3">
-                <p className="text-base font-bold text-[#1E242B]">
-                  No hay competiciones que coincidan con los filtros
-                </p>
-                <p className="text-sm text-[#5A6577]">
-                  Prueba a limpiar la búsqueda o restablecer los filtros
-                  activos.
-                </p>
-                <Boton
-                  variante="secondary"
-                  onClick={() => {
-                    setBusquedaComp("");
-                    setFiltroTipo("todas");
-                    setSoloActivas(false);
-                    setSoloFavoritas(false);
-                  }}
-                >
-                  Limpiar filtros
-                </Boton>
-              </div>
-            ) : modoVista === "cards" ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {competicionesFiltradas.map((comp) => {
-                  const esFav = favoritas.includes(String(comp.id));
-                  return (
-                    <article
-                      key={String(comp.id)}
-                      className="rounded-2xl bg-white border border-[#E2DDD2] p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between space-y-4"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <BanderaPais pais={comp.pais} />
-                            <div className="min-w-0">
-                              <h2 className="text-lg font-bold text-[#1E242B] truncate">
-                                {comp.nombre}
-                              </h2>
-                              <p className="text-xs text-[#5A6577]">
-                                {comp.pais} · Desde {comp.anioFundacion}
-                              </p>
-                            </div>
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <LogoCompeticion
+                            nombre={comp.nombre}
+                            logoUrlManual={comp.logoUrl}
+                            claseImagen="w-13 h-13"
+                          />
+                          <div className="min-w-0">
+                            <h2 className="text-base font-bold text-[#1E242B] truncate">
+                              {comp.nombre}
+                            </h2>
+                            <p className="text-xs text-[#5A6577] flex items-center gap-1.5 mt-0.5">
+                              <BanderaPais pais={comp.pais} />
+                              <span className="truncate">
+                                {comp.pais} · {ETIQUETAS_TIPO[comp.tipo]}
+                              </span>
+                            </p>
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={() => toggleFavorita(comp.id)}
-                            aria-label={
-                              esFav
-                                ? `Quitar ${comp.nombre} de favoritas`
-                                : `Marcar ${comp.nombre} como favorita`
-                            }
-                            className={`min-w-[40px] min-h-[40px] rounded-xl border text-base flex items-center justify-center cursor-pointer transition ${
-                              esFav
-                                ? "bg-[#B45309]/15 border-[#B45309]/40 text-[#B45309]"
-                                : "bg-[#F6F4EF] border-[#DDD7CA] text-[#6B7280] hover:text-[#B45309]"
-                            }`}
-                          >
-                            {esFav ? "★" : "☆"}
-                          </button>
                         </div>
 
-                        <div className="flex flex-wrap gap-2">
-                          <span className="px-2.5 py-1 rounded-lg bg-[#1D4E6E]/10 text-[#1D4E6E] text-xs font-semibold">
-                            {ETIQUETAS_TIPO[comp.tipo]}
-                          </span>
-                          <span
-                            className={`px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                              comp.activa
-                                ? "bg-[#143D32]/15 text-[#143D32]"
-                                : "bg-[#882938]/15 text-[#882938]"
-                            }`}
-                          >
-                            {comp.activa ? "Activa" : "Inactiva"}
-                          </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
+                            comp.activa
+                              ? "bg-[#143D32]/15 text-[#143D32]"
+                              : "bg-[#882938]/15 text-[#882938]"
+                          }`}
+                        >
+                          {comp.activa ? "Activa" : "Inactiva"}
+                        </span>
+                      </div>
+
+                      <dl className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-[#F6F4EF] border border-[#EAE5DA] text-xs">
+                        <div>
+                          <dt className="text-[#6B7280]">Fundación</dt>
+                          <dd className="font-bold text-[#1E242B] mt-0.5 tabular-nums">
+                            {comp.anioFundacion}
+                          </dd>
                         </div>
+                        <div>
+                          <dt className="text-[#6B7280]">Clubes</dt>
+                          <dd className="font-bold text-[#1E242B] mt-0.5 tabular-nums">
+                            {totalClubes}{" "}
+                            {totalClubes === 1 ? "club" : "clubes"}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
 
-                        {comp.notas && (
-                          <p className="text-xs text-[#4A5568] line-clamp-2">
-                            {comp.notas}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap gap-2 pt-3 border-t border-[#EFECE4]">
-                        <Boton
-                          variante="primary"
-                          onClick={() => setCompeticionDetalle(comp)}
-                        >
-                          Detalle
-                        </Boton>
-                        <Boton
-                          variante="secondary"
-                          onClick={() => setCompeticionEditando(comp)}
-                        >
-                          Editar
-                        </Boton>
-                        <Boton
-                          variante="danger"
-                          onClick={() => void handleEliminarCompeticion(comp)}
-                        >
-                          Borrar
-                        </Boton>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="overflow-x-auto rounded-2xl bg-white border border-[#E2DDD2] shadow-xs">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-[#E2DDD2] bg-[#F6F4EF] text-xs uppercase tracking-wider text-[#4A5568]">
-                      <th className="py-3.5 px-4">Competición</th>
-                      <th className="py-3.5 px-4">País</th>
-                      <th className="py-3.5 px-4">Formato</th>
-                      <th className="py-3.5 px-4">Estado</th>
-                      <th className="py-3.5 px-4 text-right">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#EFECE4]">
-                    {competicionesFiltradas.map((comp) => (
-                      <tr
-                        key={String(comp.id)}
-                        className="hover:bg-[#F6F4EF]/50"
+                    <div className="pt-3 border-t border-[#F0ECE2] flex items-center gap-2">
+                      <Boton
+                        variante="primary"
+                        onClick={() => setCompeticionDetalle(comp)}
+                        className="flex-1"
                       >
-                        <td className="py-3.5 px-4 font-semibold">
-                          {comp.nombre}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="inline-flex items-center gap-2">
-                            <BanderaPais pais={comp.pais} />
-                            <span>{comp.pais}</span>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          {ETIQUETAS_TIPO[comp.tipo]}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-                              comp.activa
-                                ? "bg-[#143D32]/15 text-[#143D32]"
-                                : "bg-[#882938]/15 text-[#882938]"
-                            }`}
-                          >
-                            {comp.activa ? "Activa" : "Inactiva"}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-right">
-                          <div className="inline-flex flex-wrap justify-end gap-2">
-                            <Boton
-                              variante="primary"
-                              onClick={() => setCompeticionDetalle(comp)}
-                            >
-                              Detalle
-                            </Boton>
-                            <Boton
-                              variante="secondary"
-                              onClick={() => setCompeticionEditando(comp)}
-                            >
-                              Editar
-                            </Boton>
-                            <Boton
-                              variante="danger"
-                              onClick={() =>
-                                void handleEliminarCompeticion(comp)
-                              }
-                            >
-                              Borrar
-                            </Boton>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                        Detalle y clubes
+                      </Boton>
+                      <Boton
+                        variante="secondary"
+                        onClick={() => setCompeticionEditando(comp)}
+                      >
+                        Editar
+                      </Boton>
+                      <Boton
+                        variante="danger"
+                        onClick={() => void handleEliminarCompeticion(comp)}
+                      >
+                        Borrar
+                      </Boton>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          ) : (
+            <div className="p-10 text-center bg-white rounded-2xl border border-dashed border-[#C7C1B5] text-sm text-[#5A6577]">
+              No hay competiciones que coincidan con el filtro.
+            </div>
+          )
+        ) : equiposFiltrados.length > 0 ? (
+          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {equiposFiltrados.map((equipo) => (
+              <EquipoCard
+                key={String(equipo.id)}
+                equipo={equipo}
+                competiciones={competiciones}
+                onVerDetalle={(eq) => setEquipoDetalle(eq)}
+                onEditar={(eq) => setEquipoEditando(eq)}
+                onEliminar={(eq) => void handleEliminarEquipo(eq)}
+              />
+            ))}
           </section>
         ) : (
-          <section className="space-y-6">
-            <div className="p-4 rounded-2xl bg-white border border-[#E2DDD2] shadow-xs space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div className="md:col-span-6">
-                  <label className="sr-only" htmlFor="buscar-equipo">
-                    Buscar club, estadio o jugador
-                  </label>
-                  <input
-                    id="buscar-equipo"
-                    type="search"
-                    value={busquedaEquipo}
-                    onChange={(e) => setBusquedaEquipo(e.target.value)}
-                    placeholder="Buscar club, ciudad, estadio o jugador..."
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#F6F4EF]/60 text-sm"
-                  />
-                </div>
-
-                <div className="md:col-span-6">
-                  <label className="sr-only" htmlFor="filtro-comp-equipo">
-                    Filtrar clubes por competición
-                  </label>
-                  <select
-                    id="filtro-comp-equipo"
-                    value={filtroCompeticionEquipo}
-                    onChange={(e) => setFiltroCompeticionEquipo(e.target.value)}
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#F6F4EF]/60 text-sm"
-                  >
-                    <option value="todas">Todas las competiciones</option>
-                    {competiciones.map((comp) => (
-                      <option key={String(comp.id)} value={String(comp.id)}>
-                        {comp.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFECE4]">
-                <label className="flex items-center gap-2 min-h-[38px] text-xs font-semibold cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={soloEquiposActivos}
-                    onChange={(e) => setSoloEquiposActivos(e.target.checked)}
-                    className="w-4 h-4 accent-[#143D32]"
-                  />
-                  Solo clubes activos
-                </label>
-
-                <span className="text-xs text-[#5A6577]">
-                  Mostrando <strong>{equiposFiltrados.length}</strong> de{" "}
-                  {equipos.length} clubes
-                </span>
-              </div>
-            </div>
-
-            {equiposFiltrados.length === 0 ? (
-              <div className="p-10 rounded-2xl bg-white border border-[#E2DDD2] text-center space-y-3">
-                <p className="text-base font-bold text-[#1E242B]">
-                  No hay clubes registrados con estos criterios
-                </p>
-                <p className="text-sm text-[#5A6577]">
-                  Crea tu primer club o limpia los filtros activos para ver los
-                  existentes.
-                </p>
-                <div className="flex flex-wrap justify-center gap-3 pt-1">
-                  <Boton
-                    variante="secondary"
-                    onClick={() => {
-                      setBusquedaEquipo("");
-                      setFiltroCompeticionEquipo("todas");
-                      setSoloEquiposActivos(false);
-                    }}
-                  >
-                    Limpiar filtros
-                  </Boton>
-                  <Boton
-                    variante="primary"
-                    onClick={() => setModalNuevoEquipoAbierto(true)}
-                  >
-                    + Añadir club
-                  </Boton>
-                </div>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {equiposFiltrados.map((equipo) => (
-                  <EquipoCard
-                    key={String(equipo.id)}
-                    equipo={equipo}
-                    competiciones={competiciones}
-                    onVerDetalle={(eq) => setEquipoDetalle(eq)}
-                    onEditar={(eq) => setEquipoEditando(eq)}
-                    onEliminar={(eq) => void handleEliminarEquipo(eq)}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
+          <div className="p-10 text-center bg-white rounded-2xl border border-dashed border-[#C7C1B5] text-sm text-[#5A6577]">
+            No hay clubes que coincidan con el filtro.
+          </div>
         )}
       </main>
-
-      <Modal
-        abierto={modalNuevaCompAbierto}
-        titulo="Nueva competición"
-        onCerrar={() => setModalNuevaCompAbierto(false)}
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const fd = new FormData(e.currentTarget);
-            const nombre = String(fd.get("nombre") ?? "").trim();
-            const pais = String(fd.get("pais") ?? "").trim();
-            const anio = Number(fd.get("anioFundacion") ?? 1900);
-            const tipo = (String(fd.get("tipo") ?? "liga") ||
-              "liga") as TipoCompeticion;
-            const activa = fd.get("activa") === "on";
-            const notas = String(fd.get("notas") ?? "").trim();
-            if (!nombre || !pais) return;
-            void handleCrearCompeticion({
-              nombre,
-              pais,
-              anioFundacion: Number.isFinite(anio) ? anio : 1900,
-              tipo,
-              activa,
-              notas: notas || undefined,
-              caracteristicas: [],
-              equiposParticipantes: [],
-            });
-          }}
-          className="space-y-4"
-        >
-          <div>
-            <label className="block text-sm font-semibold mb-1">Nombre *</label>
-            <input
-              name="nombre"
-              required
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-            />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-semibold mb-1">País *</label>
-              <input
-                name="pais"
-                required
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-1">
-                Año de fundación
-              </label>
-              <input
-                name="anioFundacion"
-                type="number"
-                defaultValue={1900}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-              />
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-semibold mb-1">Formato</label>
-            <select
-              name="tipo"
-              defaultValue="liga"
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-            >
-              {TIPOS_COMPETICION.map((t) => (
-                <option key={t} value={t}>
-                  {ETIQUETAS_TIPO[t]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-semibold mb-1">Notas</label>
-            <textarea
-              name="notas"
-              rows={3}
-              className="w-full p-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-            />
-          </div>
-          <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-            <input
-              name="activa"
-              type="checkbox"
-              defaultChecked
-              className="w-4 h-4 accent-[#143D32]"
-            />
-            Competición activa
-          </label>
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#E2DDD2]">
-            <Boton
-              type="button"
-              variante="secondary"
-              onClick={() => setModalNuevaCompAbierto(false)}
-            >
-              Cancelar
-            </Boton>
-            <Boton type="submit" variante="primary">
-              Guardar
-            </Boton>
-          </div>
-        </form>
-      </Modal>
-
-      <Modal
-        abierto={Boolean(competicionEditando)}
-        titulo={
-          competicionEditando
-            ? `Editar ${competicionEditando.nombre}`
-            : "Editar competición"
-        }
-        onCerrar={() => setCompeticionEditando(null)}
-      >
-        {competicionEditando && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const fd = new FormData(e.currentTarget);
-              const nombre = String(fd.get("nombre") ?? "").trim();
-              const pais = String(fd.get("pais") ?? "").trim();
-              const anio = Number(fd.get("anioFundacion") ?? 1900);
-              const tipo = (String(fd.get("tipo") ?? "liga") ||
-                "liga") as TipoCompeticion;
-              const activa = fd.get("activa") === "on";
-              const notas = String(fd.get("notas") ?? "").trim();
-              if (!nombre || !pais) return;
-              const { id: _id, ...resto } = competicionEditando;
-              void handleActualizarCompeticion(competicionEditando.id, {
-                ...resto,
-                nombre,
-                pais,
-                anioFundacion: Number.isFinite(anio) ? anio : 1900,
-                tipo,
-                activa,
-                notas: notas || undefined,
-              });
-            }}
-            className="space-y-4"
-          >
-            <div>
-              <label className="block text-sm font-semibold mb-1">
-                Nombre *
-              </label>
-              <input
-                name="nombre"
-                required
-                defaultValue={competicionEditando.nombre}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-semibold mb-1">
-                  País *
-                </label>
-                <input
-                  name="pais"
-                  required
-                  defaultValue={competicionEditando.pais}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold mb-1">
-                  Año de fundación
-                </label>
-                <input
-                  name="anioFundacion"
-                  type="number"
-                  defaultValue={competicionEditando.anioFundacion}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-1">
-                Formato
-              </label>
-              <select
-                name="tipo"
-                defaultValue={competicionEditando.tipo}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-              >
-                {TIPOS_COMPETICION.map((t) => (
-                  <option key={t} value={t}>
-                    {ETIQUETAS_TIPO[t]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-1">Notas</label>
-              <textarea
-                name="notas"
-                rows={3}
-                defaultValue={competicionEditando.notas ?? ""}
-                className="w-full p-3.5 rounded-xl border border-[#C7C1B5] text-sm"
-              />
-            </div>
-            <label className="flex items-center gap-2 text-sm font-medium cursor-pointer">
-              <input
-                name="activa"
-                type="checkbox"
-                defaultChecked={competicionEditando.activa}
-                className="w-4 h-4 accent-[#143D32]"
-              />
-              Competición activa
-            </label>
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#E2DDD2]">
-              <Boton
-                type="button"
-                variante="secondary"
-                onClick={() => setCompeticionEditando(null)}
-              >
-                Cancelar
-              </Boton>
-              <Boton type="submit" variante="primary">
-                Guardar cambios
-              </Boton>
-            </div>
-          </form>
-        )}
-      </Modal>
 
       <Modal
         abierto={Boolean(competicionDetalle)}
@@ -959,131 +1021,85 @@ export function App() {
         onCerrar={() => setCompeticionDetalle(null)}
       >
         {competicionDetalle && (
-          <div className="space-y-4 text-sm">
-            <div className="flex items-center gap-3">
-              <BanderaPais pais={competicionDetalle.pais} />
-              <div>
-                <p className="font-bold text-base">
-                  {competicionDetalle.nombre}
-                </p>
-                <p className="text-xs text-[#5A6577]">
-                  {competicionDetalle.pais} · Fundada en{" "}
-                  {competicionDetalle.anioFundacion} ·{" "}
-                  {ETIQUETAS_TIPO[competicionDetalle.tipo]}
-                </p>
-              </div>
-            </div>
-
-            {competicionDetalle.notas && (
-              <p className="p-3 rounded-xl bg-[#F6F4EF] text-[#374151]">
-                {competicionDetalle.notas}
-              </p>
-            )}
-
-            <div className="space-y-2">
-              <h4 className="font-bold text-xs uppercase tracking-wider text-[#143D32]">
-                Clubes inscritos en esta competición
-              </h4>
-              {(() => {
-                const inscritos = equipos.filter((eq) =>
-                  obtenerIdsCompeticionesEquipo(eq).includes(
-                    String(competicionDetalle.id),
-                  ),
-                );
-                if (inscritos.length === 0) {
-                  return (
-                    <p className="text-xs text-[#5A6577]">
-                      Aún no hay clubes asociados a esta competición.
-                    </p>
-                  );
-                }
-                return (
-                  <div className="flex flex-wrap gap-2">
-                    {inscritos.map((eq) => (
-                      <button
-                        key={String(eq.id)}
-                        type="button"
-                        onClick={() => {
-                          setCompeticionDetalle(null);
-                          setEquipoDetalle(eq);
-                        }}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F6F4EF] border border-[#DDD7CA] hover:border-[#143D32] text-xs font-semibold cursor-pointer"
-                      >
-                        <EscudoIniciales
-                          nombre={eq.nombre}
-                          escudoUrl={eq.escudoUrl}
-                        />
-                        <span>{eq.nombre}</span>
-                      </button>
-                    ))}
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
+          <CompeticionDetalle
+            competicion={competicionDetalle}
+            equipos={equipos}
+            onGuardarCompeticion={handleGuardarCompeticion}
+            onSincronizarClubesCompeticion={handleSincronizarClubesCompeticion}
+            onEditarClick={(c) => setCompeticionEditando(c)}
+            onCerrar={() => setCompeticionDetalle(null)}
+          />
         )}
       </Modal>
 
       <Modal
-        abierto={modalNuevoEquipoAbierto}
-        titulo="Nuevo club"
-        onCerrar={() => setModalNuevoEquipoAbierto(false)}
-      >
-        <EquipoFormulario
-          competiciones={competiciones}
-          onGuardar={handleCrearEquipo}
-          onCancelar={() => setModalNuevoEquipoAbierto(false)}
-        />
-      </Modal>
-
-      <Modal
-        abierto={Boolean(equipoEditando)}
+        abierto={Boolean(competicionEditando)}
         titulo={
-          equipoEditando ? `Editar ${equipoEditando.nombre}` : "Editar club"
+          competicionEditando === "nueva"
+            ? "Nueva competición"
+            : "Editar competición"
         }
-        onCerrar={() => setEquipoEditando(null)}
+        onCerrar={() => setCompeticionEditando(null)}
       >
-        {equipoEditando && (
-          <EquipoFormulario
-            equipoInicial={equipoEditando}
-            competiciones={competiciones}
-            onGuardar={(datos) =>
-              handleActualizarEquipo(equipoEditando.id, datos)
+        {competicionEditando && (
+          <FormularioCompeticion
+            inicial={
+              competicionEditando === "nueva" ? null : competicionEditando
             }
-            onCancelar={() => setEquipoEditando(null)}
+            onGuardar={async (datos) => {
+              if (competicionEditando === "nueva") {
+                await handleCrearCompeticion(datos);
+              } else {
+                await handleGuardarCompeticion(competicionEditando.id, datos);
+              }
+            }}
+            onCancelar={() => setCompeticionEditando(null)}
           />
         )}
       </Modal>
 
       <Modal
         abierto={Boolean(equipoDetalle)}
-        titulo={equipoDetalle ? equipoDetalle.nombre : "Ficha del club"}
+        titulo={equipoDetalle?.nombre ?? "Detalle del club"}
         onCerrar={() => setEquipoDetalle(null)}
       >
         {equipoDetalle && (
           <EquipoDetalle
             equipo={equipoDetalle}
             competiciones={competiciones}
-            onGuardarEquipo={handleActualizarEquipo}
+            onGuardarEquipo={async (id, datos) => {
+              await handleGuardarEquipo(id, datos);
+            }}
             onEditarClick={(eq) => setEquipoEditando(eq)}
             onCerrar={() => setEquipoDetalle(null)}
           />
         )}
       </Modal>
 
-      {mapaNombresCompeticiones.size > 0 && (
-        <footer className="max-w-7xl mx-auto px-4 sm:px-6 pb-8 text-xs text-[#6B7280] flex flex-wrap justify-between gap-2">
-          <span>
-            Competiciones activas en catálogo:{" "}
-            {competiciones.filter((c) => c.activa).length}/
-            {competiciones.length}
-          </span>
-          <span>
-            Clubes con plantilla registrada:{" "}
-            {equipos.filter((e) => (e.jugadores?.length ?? 0) > 0).length}
-          </span>
-        </footer>
-      )}
+      <Modal
+        abierto={Boolean(equipoEditando)}
+        titulo={equipoEditando === "nuevo" ? "Nuevo club" : "Editar club"}
+        onCerrar={() => setEquipoEditando(null)}
+      >
+        {equipoEditando && (
+          <FormularioEquipo
+            inicial={equipoEditando === "nuevo" ? null : equipoEditando}
+            competiciones={competiciones}
+            onGuardar={async (datos) => {
+              if (equipoEditando === "nuevo") {
+                await handleCrearEquipo(datos);
+                setEquipoEditando(null);
+              } else {
+                await handleGuardarEquipo(equipoEditando.id, datos);
+                setEquipoEditando(null);
+              }
+            }}
+            onCancelar={() => setEquipoEditando(null)}
+          />
+        )}
+      </Modal>
     </div>
   );
 }
+
+export default App;

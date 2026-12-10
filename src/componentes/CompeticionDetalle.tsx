@@ -1,123 +1,318 @@
-import { ETIQUETAS_TIPO, type Competicion } from "../types/Competicion";
+import { useEffect, useMemo, useState } from "react";
+import type {
+  ClubCompeticionApi,
+  Competicion,
+  Equipo,
+  NuevaCompeticion,
+} from "../types/Competicion";
+import { obtenerClubesCompeticionApi } from "../services/clubMediaApi";
+import { Boton } from "./Boton";
+import { EscudoClub } from "./EscudoClub";
+import { LogoCompeticion } from "./LogoCompeticion";
 import { BanderaPais } from "./Visuales";
 
 interface CompeticionDetalleProps {
   competicion: Competicion;
+  equipos: Equipo[];
+  onGuardarCompeticion: (
+    id: Competicion["id"],
+    datos: NuevaCompeticion,
+  ) => Promise<void>;
+  onSincronizarClubesCompeticion: (
+    competicion: Competicion,
+    clubesApi: ClubCompeticionApi[],
+    nombreClubManual?: string,
+    idClubQuitar?: Equipo["id"],
+  ) => Promise<void>;
+  onEditarClick: (competicion: Competicion) => void;
+  onCerrar: () => void;
 }
 
-// Vista detallada de una competición mostrada dentro de un modal
-export function CompeticionDetalle({ competicion }: CompeticionDetalleProps) {
+export function CompeticionDetalle({
+  competicion,
+  equipos,
+  onGuardarCompeticion,
+  onSincronizarClubesCompeticion,
+  onEditarClick,
+  onCerrar,
+}: CompeticionDetalleProps) {
+  const [nombreClubManual, setNombreClubManual] = useState("");
+  const [cargandoApi, setCargandoApi] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMensaje(null);
+    setNombreClubManual("");
+  }, [competicion.id]);
+
+  const clubesDeCompeticion = useMemo(() => {
+    const compIdStr = String(competicion.id);
+    const nombresDeclarados = new Set(
+      (competicion.equiposParticipantes ?? []).map((n) =>
+        n.trim().toLowerCase(),
+      ),
+    );
+
+    return equipos.filter((eq) => {
+      const ids = (
+        eq.competicionesIds ??
+        (eq.competicionId !== undefined ? [eq.competicionId] : [])
+      ).map(String);
+      return (
+        ids.includes(compIdStr) ||
+        nombresDeclarados.has(eq.nombre.trim().toLowerCase())
+      );
+    });
+  }, [competicion, equipos]);
+
+  async function handleCargarClubesDesdeApi() {
+    setCargandoApi(true);
+    setMensaje(null);
+    try {
+      const encontrados = await obtenerClubesCompeticionApi(
+        competicion.nombre,
+        competicion.pais,
+      );
+      if (encontrados.length === 0) {
+        setMensaje(
+          "No se encontraron clubes automáticamente en la API gratuita para esta competición. Puedes añadirlos manualmente.",
+        );
+        return;
+      }
+
+      setGuardando(true);
+      await onSincronizarClubesCompeticion(competicion, encontrados);
+
+      const nombresActualizados = encontrados.map((c) => c.nombre);
+      const { id: _id, ...resto } = competicion;
+      await onGuardarCompeticion(competicion.id, {
+        ...resto,
+        equiposParticipantes: nombresActualizados,
+        numeroEquipos: nombresActualizados.length,
+      });
+
+      setMensaje(
+        `Se importaron ${encontrados.length} clubes desde la API. Ya aparecen aquí y en la sección de Clubes.`,
+      );
+    } catch (err) {
+      setMensaje(
+        err instanceof Error
+          ? err.message
+          : "No se pudieron importar los clubes desde la API.",
+      );
+    } finally {
+      setCargandoApi(false);
+      setGuardando(false);
+    }
+  }
+
+  async function handleAgregarClubManual(e: React.FormEvent) {
+    e.preventDefault();
+    const limpio = nombreClubManual.trim();
+    if (!limpio) return;
+
+    setGuardando(true);
+    setMensaje(null);
+    try {
+      await onSincronizarClubesCompeticion(competicion, [], limpio);
+
+      const yaIncluido = (competicion.equiposParticipantes ?? []).some(
+        (n) => n.trim().toLowerCase() === limpio.toLowerCase(),
+      );
+      const nuevosParticipantes = yaIncluido
+        ? competicion.equiposParticipantes
+        : [...(competicion.equiposParticipantes ?? []), limpio];
+
+      const { id: _id, ...resto } = competicion;
+      await onGuardarCompeticion(competicion.id, {
+        ...resto,
+        equiposParticipantes: nuevosParticipantes,
+        numeroEquipos: nuevosParticipantes?.length ?? resto.numeroEquipos,
+      });
+
+      setNombreClubManual("");
+      setMensaje(
+        `Club "${limpio}" vinculado a la competición y disponible en la sección de Clubes.`,
+      );
+    } catch (err) {
+      setMensaje(
+        err instanceof Error ? err.message : "No se pudo añadir el club.",
+      );
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function handleQuitarClubDeCompeticion(equipo: Equipo) {
+    setGuardando(true);
+    setMensaje(null);
+    try {
+      await onSincronizarClubesCompeticion(
+        competicion,
+        [],
+        undefined,
+        equipo.id,
+      );
+
+      const restantes = (competicion.equiposParticipantes ?? []).filter(
+        (n) => n.trim().toLowerCase() !== equipo.nombre.trim().toLowerCase(),
+      );
+
+      const { id: _id, ...resto } = competicion;
+      await onGuardarCompeticion(competicion.id, {
+        ...resto,
+        equiposParticipantes: restantes,
+        numeroEquipos: restantes.length,
+      });
+
+      setMensaje(`Se desvinculó "${equipo.nombre}" de esta competición.`);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
   return (
-    <div className="space-y-5 text-sm text-[#1C1B18]">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D6D1C4] bg-[#FAF9F6] p-4">
-        <p className="flex flex-wrap items-center gap-2 text-sm text-[#2E2C27]">
-          <BanderaPais pais={competicion.pais} />{" "}
-          <strong className="font-semibold text-[#1C1B18]">
-            {competicion.pais}
-          </strong>{" "}
-          <span aria-hidden="true">·</span>{" "}
-          <span className="rounded-md border border-[#D6D1C4] bg-white px-2.5 py-0.5 text-xs font-medium text-[#2E2C27]">
-            {ETIQUETAS_TIPO[competicion.tipo] ?? competicion.tipo}
-          </span>
-        </p>
-        <span
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-            competicion.activa
-              ? "border border-[#B7D4C8] bg-[#E3EFEA] text-[#143D32]"
-              : "border border-[#D6D1C4] bg-[#EFECE6] text-[#5C584F]"
-          }`}
+    <div className="space-y-6 text-[#1E242B]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2DDD2]">
+        <div className="flex items-center gap-4">
+          <LogoCompeticion
+            nombre={competicion.nombre}
+            logoUrlManual={competicion.logoUrl}
+            claseImagen="w-16 h-16"
+          />
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-xl sm:text-2xl font-bold text-[#143D32]">
+                {competicion.nombre}
+              </h3>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  competicion.activa
+                    ? "bg-[#143D32]/15 text-[#143D32]"
+                    : "bg-[#882938]/15 text-[#882938]"
+                }`}
+              >
+                {competicion.activa ? "Activa" : "Inactiva"}
+              </span>
+            </div>
+            <p className="text-sm text-[#4A5568] mt-1 flex items-center gap-2 flex-wrap">
+              <BanderaPais pais={competicion.pais} />
+              <span>{competicion.pais}</span>
+              <span>•</span>
+              <span>Fundada en {competicion.anioFundacion}</span>
+              {competicion.ultimoCampeon && (
+                <>
+                  <span>•</span>
+                  <span>Campeón: {competicion.ultimoCampeon}</span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+
+        <Boton
+          variante="secondary"
+          onClick={() => {
+            onCerrar();
+            onEditarClick(competicion);
+          }}
         >
-          {competicion.activa ? "Activa" : "Extinta"}
-        </span>
+          Editar competición
+        </Boton>
       </div>
 
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-[#EAE6DC] bg-white p-3">
-          <dt className="text-xs font-semibold tracking-wide text-[#5C584F] uppercase">
-            Año de fundación
-          </dt>
-          <dd className="mt-1 text-base font-bold tabular-nums text-[#1C1B18]">
-            {competicion.anioFundacion}
-          </dd>
-        </div>
-        {competicion.numeroEquipos !== undefined && (
-          <div className="rounded-lg border border-[#EAE6DC] bg-white p-3">
-            <dt className="text-xs font-semibold tracking-wide text-[#5C584F] uppercase">
-              Número de equipos
-            </dt>
-            <dd className="mt-1 text-base font-bold tabular-nums text-[#1C1B18]">
-              {competicion.numeroEquipos}
-            </dd>
-          </div>
-        )}
-        <div className="rounded-lg border border-[#EAE6DC] bg-white p-3">
-          <dt className="text-xs font-semibold tracking-wide text-[#5C584F] uppercase">
-            Confederación
-          </dt>
-          <dd className="mt-1 break-words font-semibold text-[#1C1B18]">
-            {competicion.confederacion || "UEFA"}
-          </dd>
-        </div>
-        <div className="rounded-lg border border-[#EAE6DC] bg-white p-3">
-          <dt className="text-xs font-semibold tracking-wide text-[#5C584F] uppercase">
-            Último campeón
-          </dt>
-          <dd className="mt-1 break-words font-semibold text-[#143D32]">
-            {competicion.ultimoCampeon || "No registrado"}
-          </dd>
-        </div>
-      </dl>
-
-      {competicion.caracteristicas &&
-        competicion.caracteristicas.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold tracking-wide text-[#5C584F] uppercase">
-              Características
-            </h3>
-            <ul className="flex flex-wrap gap-2">
-              {competicion.caracteristicas.map((caract) => (
-                <li
-                  key={caract}
-                  className="rounded-md border border-[#B7D4C8] bg-[#E3EFEA] px-2.5 py-1 text-xs font-semibold text-[#143D32]"
-                >
-                  {caract}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-      {competicion.equiposParticipantes &&
-        competicion.equiposParticipantes.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold tracking-wide text-[#5C584F] uppercase">
-              Equipos participantes ({competicion.equiposParticipantes.length})
-            </h3>
-            <ul className="flex flex-wrap gap-2">
-              {competicion.equiposParticipantes.map((eq) => (
-                <li
-                  key={eq}
-                  className="rounded-md border border-[#D6D1C4] bg-[#F6F4EF] px-2.5 py-1 text-xs font-medium text-[#2E2C27]"
-                >
-                  {eq}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
       {competicion.notas && (
-        <div className="space-y-1.5 rounded-lg border border-[#EAE6DC] bg-[#FAF9F6] p-3.5">
-          <h3 className="text-xs font-semibold tracking-wide text-[#5C584F] uppercase">
-            Notas
-          </h3>
-          <p className="break-words leading-relaxed text-[#2E2C27]">
-            {competicion.notas}
-          </p>
-        </div>
+        <p className="text-sm text-[#4A5568] bg-[#FAF8F3] p-3 rounded-xl border border-[#E2DDD2]">
+          {competicion.notas}
+        </p>
       )}
+
+      <section className="space-y-4 pt-2 border-t border-[#E2DDD2]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 className="text-sm font-bold uppercase tracking-wider text-[#143D32]">
+              Clubes participantes ({clubesDeCompeticion.length})
+            </h4>
+            <p className="text-xs text-[#5A6577]">
+              Los clubes que cargues o añadas aquí también se guardan y aparecen
+              en la sección de Clubes.
+            </p>
+          </div>
+
+          <Boton
+            variante="primary"
+            onClick={() => void handleCargarClubesDesdeApi()}
+            cargando={cargandoApi || guardando}
+          >
+            {cargandoApi ? "Cargando clubes..." : "Cargar clubes desde API"}
+          </Boton>
+        </div>
+
+        {mensaje && (
+          <div className="p-3 rounded-lg bg-[#1D4E6E]/10 border border-[#1D4E6E]/25 text-xs text-[#1D4E6E] font-medium">
+            {mensaje}
+          </div>
+        )}
+
+        <form
+          onSubmit={handleAgregarClubManual}
+          className="flex flex-col sm:flex-row gap-2 p-3 rounded-xl bg-[#EFECE4]/70 border border-[#DDD7CA]"
+        >
+          <input
+            type="text"
+            placeholder="Añadir club manualmente a esta competición..."
+            value={nombreClubManual}
+            onChange={(e) => setNombreClubManual(e.target.value)}
+            className="flex-1 min-h-[40px] px-3 rounded-lg border border-[#C7C1B5] bg-white text-sm"
+          />
+          <Boton type="submit" variante="secondary" cargando={guardando}>
+            Añadir club
+          </Boton>
+        </form>
+
+        {clubesDeCompeticion.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
+            {clubesDeCompeticion.map((eq) => (
+              <div
+                key={String(eq.id)}
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-[#E2DDD2]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <EscudoClub
+                    nombre={eq.nombre}
+                    escudoUrlManual={eq.escudoUrl}
+                    claseImagen="w-10 h-10"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#1E242B] truncate">
+                      {eq.nombre}
+                    </p>
+                    <p className="text-xs text-[#5A6577] truncate">
+                      {eq.ciudad}, {eq.pais} · {eq.estadio}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void handleQuitarClubDeCompeticion(eq)}
+                  className="min-w-[34px] min-h-[34px] rounded-lg text-[#882938] hover:bg-[#882938]/10 text-xs font-bold cursor-pointer shrink-0"
+                  title="Quitar de esta competición"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-6 rounded-xl border border-dashed border-[#C7C1B5] text-center text-sm text-[#5A6577]">
+            Aún no hay clubes asociados a esta competición. Pulsa{" "}
+            <strong className="text-[#143D32]">Cargar clubes desde API</strong>{" "}
+            o añade uno manualmente.
+          </div>
+        )}
+      </section>
     </div>
   );
 }
-
-export default CompeticionDetalle;
