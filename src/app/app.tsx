@@ -18,6 +18,15 @@ import {
   obtenerClubesDeCompeticion,
   obtenerEstadioNacionalPorPais,
 } from "../utils/competicionStats";
+import {
+  CATALOGO_COMPETICIONES_APISPORTS,
+  LIMITE_DIARIO_APISPORTS,
+  leerPeticionesHoy,
+  obtenerEquiposDeCompeticionApiSports,
+  obtenerSeasonApiSports,
+  probarCompeticionApiSports,
+  tieneApiKeyConfigurada,
+} from "../services/apiSportService";
 import { Boton } from "../componentes/Boton";
 import {
   CompeticionDetalle,
@@ -411,7 +420,7 @@ function FormularioEquipo({
     return "";
   });
   const [fechaFuncadion, setFechaFuncadion] = useState(
-    String(inicial?.fechaFuncadion ?? (esSeleccion ? 1904 : 1900)),
+    String(inicial?.fechaFundacion ?? (esSeleccion ? 1904 : 1900)),
   );
   const [activo, setActivo] = useState<boolean>(inicial?.activo ?? true);
   const [escudoUrl, setEscudoUrl] = useState(inicial?.escudoUrl ?? "");
@@ -494,7 +503,7 @@ function FormularioEquipo({
           (esSeleccion
             ? `Estadio Nacional de ${nombre.trim()}`
             : `Estadio de ${nombre.trim()}`),
-        fechaFuncadion: Number(fechaFuncadion) || 1900,
+        fechaFundacion: Number(fechaFuncadion) || 1900,
         activo,
         escudoUrl: escudoUrl.trim() || undefined,
         estadioUrl: estadioUrl.trim() || undefined,
@@ -696,6 +705,18 @@ export function App() {
   const [cargando, setCargando] = useState(true);
   const [errorGlobal, setErrorGlobal] = useState<string | null>(null);
 
+  // Estado del panel de prueba de API-Sports
+  const [apiSportsIdSeleccionado, setApiSportsIdSeleccionado] =
+    useState<number>(CATALOGO_COMPETICIONES_APISPORTS[0]?.apiId ?? 140);
+  const [temporadaPrueba, setTemporadaPrueba] = useState<number>(() =>
+    obtenerSeasonApiSports(),
+  );
+  const [sincronizandoApiSports, setSincronizandoApiSports] = useState(false);
+  const [mensajeApiSports, setMensajeApiSports] = useState<string | null>(null);
+  const [peticionesHoy, setPeticionesHoy] = useState<number>(() =>
+    leerPeticionesHoy(),
+  );
+
   const [busqueda, setBusqueda] = useState("");
   const [filtroCompeticionClub, setFiltroCompeticionClub] =
     useState<string>("todas");
@@ -801,6 +822,7 @@ export function App() {
     const creada = (await res.json()) as Competicion;
     setCompeticiones((prev) => [...prev, creada]);
     setCompeticionEditando(null);
+    return creada;
   }
 
   async function handleGuardarCompeticion(
@@ -824,6 +846,7 @@ export function App() {
     ) {
       setCompeticionEditando(null);
     }
+    return actualizada;
   }
 
   async function handleEliminarCompeticion(comp: Competicion) {
@@ -891,11 +914,115 @@ export function App() {
     }
   }
 
+  function limpiarCacheImagenesViejas() {
+    const clavesBorrar: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (
+        k &&
+        (k.startsWith("escudo_api_") ||
+          k.startsWith("club_media_") ||
+          k.startsWith("logo_comp_") ||
+          k.startsWith("clubes_comp_"))
+      ) {
+        clavesBorrar.push(k);
+      }
+    }
+    clavesBorrar.forEach((k) => localStorage.removeItem(k));
+    setMensajeApiSports(
+      `Caché de imágenes antiguas limpiada (${clavesBorrar.length} entradas). Recarga la página si quieres ver los cambios de caché.`,
+    );
+  }
+
+  async function handleProbarSincronizarApiSports() {
+    const entrada = CATALOGO_COMPETICIONES_APISPORTS.find(
+      (c) => c.apiId === apiSportsIdSeleccionado,
+    );
+    if (!entrada) return;
+
+    setSincronizandoApiSports(true);
+    setMensajeApiSports(null);
+    try {
+      // 1) Traer competición desde API-Sports (1 petición o 0 si está en caché)
+      const resLeague = await probarCompeticionApiSports(
+        entrada,
+        temporadaPrueba,
+      );
+      setPeticionesHoy(resLeague.peticionesHoy);
+
+      // Buscar si ya existe en json-server por nombre similar
+      const normEntrada = entrada.nombre.toLowerCase();
+      const normApi = resLeague.competicion.nombre.toLowerCase();
+      const existenteComp = competiciones.find((c) => {
+        const n = c.nombre.toLowerCase();
+        return (
+          n === normEntrada ||
+          n === normApi ||
+          (entrada.apiId === 140 &&
+            (n.includes("laliga") ||
+              n.includes("la liga") ||
+              n.includes("primera división"))) ||
+          (entrada.apiId === 2 && n.includes("champions"))
+        );
+      });
+
+      let compGuardada: Competicion;
+      if (existenteComp) {
+        const { id: _id, ...resto } = existenteComp;
+        compGuardada = await handleGuardarCompeticion(existenteComp.id, {
+          ...resto,
+          logoUrl: resLeague.competicion.logoUrl || existenteComp.logoUrl,
+          confederacion:
+            existenteComp.confederacion || resLeague.competicion.confederacion,
+          ambito: existenteComp.ambito || resLeague.competicion.ambito,
+        });
+      } else {
+        compGuardada = await handleCrearCompeticion(resLeague.competicion);
+      }
+
+      // 2) Traer equipos/selecciones de esa competición desde API-Sports (1 petición o 0 si caché)
+      const resTeams = await obtenerEquiposDeCompeticionApiSports(
+        entrada.apiId,
+        temporadaPrueba,
+      );
+      setPeticionesHoy(resTeams.peticionesHoy);
+
+      if (resTeams.equipos.length > 0) {
+        await handleSincronizarClubesCompeticion(
+          compGuardada,
+          resTeams.equipos,
+          undefined,
+          undefined,
+          true, // sobrescribir URLs viejas de escudo/estadio con las reales de API-Sports
+        );
+      }
+
+      setMensajeApiSports(
+        `Sincronizado "${compGuardada.nombre}" (${resTeams.equipos.length} ${
+          entrada.ambito === "selecciones" ? "selecciones" : "equipos"
+        }). ${
+          resLeague.desdeCache && resTeams.desdeCache
+            ? "Leído desde caché (0 peticiones gastadas)."
+            : `Peticiones usadas hoy: ${resTeams.peticionesHoy}/${LIMITE_DIARIO_APISPORTS}.`
+        }`,
+      );
+    } catch (err) {
+      setMensajeApiSports(
+        err instanceof Error
+          ? err.message
+          : "Error al probar la conexión con API-Sports.",
+      );
+    } finally {
+      setSincronizandoApiSports(false);
+    }
+  }
+
   async function handleSincronizarClubesCompeticion(
     competicion: Competicion,
     clubesApi: ClubCompeticionApi[],
     nombreClubManual?: string,
     idClubQuitar?: Equipo["id"],
+    sobrescribirMediaApiSports = false,
   ) {
     const compId = competicion.id;
     const compIdStr = String(compId);
@@ -967,8 +1094,12 @@ export function App() {
           categoria: catBuscada,
           competicionId: existente.competicionId ?? compId,
           competicionesIds: Array.from(idsActuales),
-          escudoUrl: existente.escudoUrl || cand.escudoUrl,
-          estadioUrl: existente.estadioUrl || cand.estadioUrl,
+          escudoUrl: sobrescribirMediaApiSports
+            ? cand.escudoUrl || existente.escudoUrl
+            : existente.escudoUrl || cand.escudoUrl,
+          estadioUrl: sobrescribirMediaApiSports
+            ? cand.estadioUrl || existente.estadioUrl
+            : existente.estadioUrl || cand.estadioUrl,
         });
         listaActual = listaActual.map((item) =>
           String(item.id) === String(actualizado.id) ? actualizado : item,
@@ -996,7 +1127,7 @@ export function App() {
             (esSel
               ? `Estadio Nacional de ${cand.nombre.trim()}`
               : `Estadio de ${cand.nombre.trim()}`),
-          fechaFuncadion: cand.fechaFundacion ?? (esSel ? 1904 : 1900),
+          fechaFundacion: cand.fechaFundacion ?? (esSel ? 1904 : 1900),
           activo: true,
           escudoUrl: cand.escudoUrl,
           estadioUrl: cand.estadioUrl || estadioNacional?.estadioUrl,
@@ -1154,6 +1285,82 @@ export function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {/* Panel de pruebas controlado para API-Sports (cuida las 100 peticiones/día) */}
+        <section className="bg-white p-4 rounded-2xl border border-[#E2DDD2] shadow-2xs space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-sm font-bold text-[#143D32]">
+                  Sincronización de prueba · API-Sports
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#143D32]/10 text-[#143D32] tabular-nums">
+                  Peticiones hoy: {peticionesHoy}/{LIMITE_DIARIO_APISPORTS}
+                </span>
+                {!tieneApiKeyConfigurada() && (
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#882938]/15 text-[#882938]">
+                    Sin VITE_APISPORTS_KEY (reinicia npm run dev)
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[#5A6577] mt-0.5">
+                Trae logo oficial, equipos, escudos y estadios desde API-Sports
+                y los guarda en tu JSON local con caché diaria.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={apiSportsIdSeleccionado}
+                onChange={(e) =>
+                  setApiSportsIdSeleccionado(Number(e.target.value))
+                }
+                className="min-h-[38px] px-3 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-xs sm:text-sm font-medium"
+                aria-label="Competición del catálogo API-Sports"
+              >
+                {CATALOGO_COMPETICIONES_APISPORTS.map((item) => (
+                  <option key={item.apiId} value={item.apiId}>
+                    {item.nombre} ({item.confederacion})
+                    {item.habilitadaParaPruebas ? " ★" : ""}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={temporadaPrueba}
+                onChange={(e) => setTemporadaPrueba(Number(e.target.value))}
+                className="min-h-[38px] px-2.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-xs sm:text-sm font-medium"
+                aria-label="Temporada API-Sports"
+              >
+                <option value={2024}>Temp. 2024 (Plan gratis)</option>
+                <option value={2023}>Temp. 2023 (Plan gratis)</option>
+                <option value={2022}>Temp. 2022 (Plan gratis)</option>
+                <option value={2025}>Temp. 2025</option>
+                <option value={2026}>Temp. 2026</option>
+              </select>
+
+              <Boton
+                variante="primary"
+                cargando={sincronizandoApiSports}
+                onClick={() => void handleProbarSincronizarApiSports()}
+              >
+                {sincronizandoApiSports
+                  ? "Sincronizando..."
+                  : "Sincronizar API-Sports"}
+              </Boton>
+
+              <Boton variante="secondary" onClick={limpiarCacheImagenesViejas}>
+                Limpiar caché imágenes
+              </Boton>
+            </div>
+          </div>
+
+          {mensajeApiSports && (
+            <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#E2DDD2] text-xs text-[#1E242B] font-medium">
+              {mensajeApiSports}
+            </div>
+          )}
+        </section>
+
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#E2DDD2] shadow-2xs">
           <input
             type="search"
@@ -1399,7 +1606,9 @@ export function App() {
           <CompeticionDetalle
             competicion={competicionDetalle}
             equipos={equipos}
-            onGuardarCompeticion={handleGuardarCompeticion}
+            onGuardarCompeticion={async (id, datos) => {
+              await handleGuardarCompeticion(id, datos);
+            }}
             onSincronizarClubesCompeticion={handleSincronizarClubesCompeticion}
             onAbrirCentroCompeticion={(comp, pestana = "calendario") =>
               setCompeticionCentro({ competicion: comp, pestana })
@@ -1425,7 +1634,9 @@ export function App() {
             competicion={competicionCentro.competicion}
             equipos={equipos}
             pestanaInicial={competicionCentro.pestana}
-            onGuardarCompeticion={handleGuardarCompeticion}
+            onGuardarCompeticion={async (id, datos) => {
+              await handleGuardarCompeticion(id, datos);
+            }}
           />
         )}
       </Modal>

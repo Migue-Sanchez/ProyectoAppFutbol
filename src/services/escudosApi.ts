@@ -1,57 +1,72 @@
-const cacheEscudos = new Map<string, string | null>();
-const peticionEnCurso = new Map<string, Promise<string | null>>();
+// Mapa controlado de URLs verificadas para selecciones nacionales.
+// Añade aquí solo URLs que hayas comprobado que cargan bien.
+const ESCUDOS_SELECCIONES_VERIFICADOS: Record<string, string> = {};
 
-function claveEquipo(nombre: string): string {
-  return nombre.trim().toLowerCase();
+function normalizarClave(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/^seleccion de (futbol de )?/i, "")
+    .trim();
 }
 
-export async function obtenerUrlEscudoApi(
-  nombreEquipo: string,
-): Promise<string | null> {
-  const clave = claveEquipo(nombreEquipo);
+export function obtenerEscudoSeleccion(
+  nombreSeleccion: string,
+  escudoUrlManual?: string,
+): string | null {
+  if (escudoUrlManual?.trim()) {
+    return escudoUrlManual.trim();
+  }
+
+  const clave = normalizarClave(nombreSeleccion);
   if (!clave) return null;
 
-  if (cacheEscudos.has(clave)) {
-    return cacheEscudos.get(clave) ?? null;
+  return ESCUDOS_SELECCIONES_VERIFICADOS[clave] ?? null;
+}
+
+export function obtenerCodigoSeleccion(nombreSeleccion: string): string {
+  const clave = normalizarClave(nombreSeleccion);
+
+  const codigos: Record<string, string> = {
+    espana: "ESP",
+    spain: "ESP",
+    brasil: "BRA",
+    brazil: "BRA",
+    inglaterra: "ENG",
+    england: "ENG",
+    holanda: "NED",
+    "paises bajos": "NED",
+    netherlands: "NED",
+    portugal: "POR",
+    italia: "ITA",
+    italy: "ITA",
+    francia: "FRA",
+    france: "FRA",
+    alemania: "GER",
+    germany: "GER",
+    argentina: "ARG",
+    uruguay: "URU",
+    colombia: "COL",
+    mexico: "MEX",
+    "estados unidos": "USA",
+    japon: "JPN",
+    japan: "JPN",
+    marruecos: "MAR",
+    morocco: "MAR",
+  };
+
+  if (codigos[clave]) {
+    return codigos[clave];
   }
 
-  const storageKey = `escudo_api_${clave}`;
-  const guardado = localStorage.getItem(storageKey);
-  if (guardado !== null) {
-    const valor = guardado === "" ? null : guardado;
-    cacheEscudos.set(clave, valor);
-    return valor;
+  const limpio = clave.replace(/[^a-z0-9\s]/g, "").trim();
+  if (!limpio) return "SEL";
+
+  const partes = limpio.split(/\s+/);
+  if (partes.length >= 2) {
+    return `${partes[0][0] ?? ""}${partes[1][0] ?? ""}${partes[1][1] ?? ""}`.toUpperCase();
   }
 
-  if (peticionEnCurso.has(clave)) {
-    return peticionEnCurso.get(clave)!;
-  }
-
-  const promesa = (async () => {
-    try {
-      const url = `https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=${encodeURIComponent(nombreEquipo.trim())}`;
-      const res = await fetch(url);
-      if (!res.ok) return null;
-
-      const data = await res.json();
-      const equipos: Array<{ strBadge?: string | null; strSport?: string }> =
-        Array.isArray(data?.teams) ? data.teams : [];
-
-      const equipoFutbol =
-        equipos.find((t) => t.strSport === "Soccer" && t.strBadge) ??
-        equipos.find((t) => Boolean(t.strBadge));
-
-      const badge = equipoFutbol?.strBadge ?? null;
-      cacheEscudos.set(clave, badge);
-      localStorage.setItem(storageKey, badge ?? "");
-      return badge;
-    } catch {
-      return null;
-    } finally {
-      peticionEnCurso.delete(clave);
-    }
-  })();
-
-  peticionEnCurso.set(clave, promesa);
-  return promesa;
+  return limpio.slice(0, 3).toUpperCase();
 }

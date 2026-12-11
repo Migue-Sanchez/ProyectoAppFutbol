@@ -5,7 +5,7 @@
       "pais": "España",
       "confederacion": "UEFA",
       "anioFundacion": 1929,
-      "numeroEquipos": 20,
+      "numeroEquipos": 0,
       "tipo": "liga",
       "activa": true,
       "ultimoCampeon": "FC Barcelona",
@@ -16,6 +16,8 @@
         "Clasificación Europea"
       ],
       "equiposParticipantes": [],
+      "logoUrl": "https://media.api-sports.io/football/leagues/140.png",
+      "ambito": "clubes",
       "id": "2"
     },
     {
@@ -183,21 +185,32 @@
       "activa": true,
       "ultimoCampeon": "Paris Saint Germain",
       "id": "vGWpud63xuw"
+    },
+    {
+      "nombre": "Mundial de Clubes FIFA",
+      "pais": "Mundial",
+      "confederacion": "FIFA",
+      "anioFundacion": 2024,
+      "tipo": "torneo_internacional",
+      "ambito": "clubes",
+      "activa": true,
+      "notas": "Sincronizada desde API-Sports (League ID 15, temporada 2024).",
+      "id": "YI5NC58jK50"
     }
   ],
   "equipos": [
     {
       "nombre": "Real Madrid CF",
+      "categoria": "club",
       "ciudad": "Madrid",
       "pais": "España",
+      "estadio": "Estadio Santiago Bernabeu",
       "fechaFuncadion": 1901,
-      "estadio": "Bernabeu",
+      "activo": true,
+      "competicionId": "gQBidpR6SSQ",
       "competicionesIds": [
-        "2",
         "gQBidpR6SSQ"
       ],
-      "competicionId": "2",
-      "activo": true,
       "jugadores": [
         {
           "id": "wiki-real madrid cf-1",
@@ -973,15 +986,13 @@
     },
     {
       "nombre": "Barcelona F C",
+      "categoria": "club",
       "ciudad": "Barcelona",
       "pais": "España",
+      "estadio": "Nou camp",
       "fechaFuncadion": 1900,
-      "estadio": "Nou Camp",
-      "competicionesIds": [
-        "2"
-      ],
-      "competicionId": "2",
       "activo": true,
+      "competicionesIds": [],
       "jugadores": [
         {
           "id": "wiki-barcelona f c-1",
@@ -1404,15 +1415,16 @@
     },
     {
       "nombre": "Granada CF",
+      "categoria": "club",
       "ciudad": "Granada",
       "pais": "España",
+      "estadio": "Los Carmenes",
       "fechaFuncadion": 1900,
-      "estadio": "Nuevo Los Carmenes",
+      "activo": true,
+      "competicionId": "XbT50sdWfME",
       "competicionesIds": [
         "XbT50sdWfME"
       ],
-      "competicionId": "XbT50sdWfME",
-      "activo": true,
       "jugadores": [],
       "id": "iK48VKeLAyo"
     },
@@ -1422,10 +1434,7 @@
       "pais": "España",
       "fechaFuncadion": 1900,
       "estadio": "Metropolitano",
-      "competicionesIds": [
-        "2"
-      ],
-      "competicionId": "2",
+      "competicionesIds": [],
       "activo": true,
       "jugadores": [
         {
@@ -2831,15 +2840,13 @@
     },
     {
       "nombre": "Real Betis Balompie",
+      "categoria": "club",
       "ciudad": "Sevilla",
       "pais": "España",
+      "estadio": "Benito Villamarin",
       "fechaFuncadion": 1900,
-      "estadio": "Benito Villamarion",
-      "competicionesIds": [
-        "2"
-      ],
-      "competicionId": "2",
       "activo": true,
+      "competicionesIds": [],
       "jugadores": [],
       "id": "JMW7ycVKg30"
     },
@@ -2855,6 +2862,9 @@
       "competicionId": "2",
       "activo": true,
       "jugadores": [],
+      "categoria": "club",
+      "escudoUrl": "https://media.api-sports.io/football/teams/533.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1498.png",
       "id": "uYElMG-91mk"
     },
     {
@@ -2864,9 +2874,8 @@
       "estadio": "San Mames",
       "fechaFuncadion": 1898,
       "activo": true,
-      "competicionId": "2",
+      "competicionId": "LJ1QuJj0_8Y",
       "competicionesIds": [
-        "2",
         "LJ1QuJj0_8Y",
         "N0I_rjNGCmo"
       ],
@@ -3065,32 +3074,25 @@
       "fechaFuncadion": 1904,
       "activo": true,
       "competicionesIds": [],
-      "jugadores": [],
+      "jugadores": [
+        {
+          "id": "wiki-brasil-1",
+          "nombre": "SLV",
+          "dorsal": 6,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Robert_Harvey.jpg/250px-Robert_Harvey.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ],
       "id": "KhFTT-Tl7Qk"
-    },
-    {
-      "nombre": "Inglaterra",
-      "categoria": "seleccion",
-      "ciudad": "Londres",
-      "pais": "Inglaterra",
-      "estadio": "Wembley Stadium",
-      "fechaFuncadion": 1904,
-      "activo": true,
-      "competicionesIds": [],
-      "jugadores": [],
-      "id": "KIDw142C-dI"
-    },
-    {
-      "nombre": "Italia",
-      "categoria": "seleccion",
-      "ciudad": "Milan",
-      "pais": "Italia",
-      "estadio": "San Siro",
-      "fechaFuncadion": 1904,
-      "activo": true,
-      "competicionesIds": [],
-      "jugadores": [],
-      "id": "4vY-iUUGjyo"
     },
     {
       "nombre": "Holanda",
@@ -3103,6 +3105,797 @@
       "competicionesIds": [],
       "jugadores": [],
       "id": "E-7mPrsrf-w"
+    },
+    {
+      "nombre": "Portugal",
+      "categoria": "seleccion",
+      "ciudad": "Lisboa",
+      "pais": "Portugal",
+      "estadio": "Estádio da Luz",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [
+        {
+          "id": "wiki-portugal-1",
+          "nombre": "Noah Raveyre",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/NoahsSacrifice.JPG/250px-NoahsSacrifice.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-2",
+          "nombre": "Nabil Touaizi",
+          "dorsal": 2,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Yangel_Clemente_Herrera_Ravelo.jpg/250px-Yangel_Clemente_Herrera_Ravelo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-3",
+          "nombre": "Julián Martínez",
+          "dorsal": 3,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/D%27esquerra_a_dreta%2C_Juli%C3%A1n_Araujo_i_Marc_Casad%C3%B3%2C_jugadors_del_FCBarcelona_durant_la_gira_de_pretemporada_a_EUA._%2805-08-2024%29_%28cropped2%29.jpg/250px-D%27esquerra_a_dreta%2C_Juli%C3%A1n_Araujo_i_Marc_Casad%C3%B3%2C_jugadors_del_FCBarcelona_durant_la_gira_de_pretemporada_a_EUA._%2805-08-2024%29_%28cropped2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-4",
+          "nombre": "Yaya Bojang",
+          "dorsal": 4,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-5",
+          "nombre": "Sabit Abdulai",
+          "dorsal": 5,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-6",
+          "nombre": "Davy Gui",
+          "dorsal": 6,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/RSC_Anderlecht2016.jpg/250px-RSC_Anderlecht2016.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-7",
+          "nombre": "André Vidigal",
+          "dorsal": 7,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Cidade_Maravilhosa.jpg/250px-Cidade_Maravilhosa.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-8",
+          "nombre": "Vivaldo Semedo",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Vivaldo_Semedo_09082025_%283%29.jpg/250px-Vivaldo_Semedo_09082025_%283%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-9",
+          "nombre": "Chiquinho",
+          "dorsal": 10,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Chiquinho%2C_SLB_2023.png/250px-Chiquinho%2C_SLB_2023.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-10",
+          "nombre": "Cédric Nuozzi",
+          "dorsal": 11,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-11",
+          "nombre": "Isaac James",
+          "dorsal": 12,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Isaac_Smith_28.02.20.jpg/250px-Isaac_Smith_28.02.20.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-12",
+          "nombre": "Steven Baseya",
+          "dorsal": 14,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-13",
+          "nombre": "Samy Merheg",
+          "dorsal": 17,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Samy_Merheg_interview%2C_2026_03_%28cropped%29.png/250px-Samy_Merheg_interview%2C_2026_03_%28cropped%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-14",
+          "nombre": "Dawda Camara",
+          "dorsal": 19,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Retrato_de_Juan_Pareja%2C_by_Diego_Vel%C3%A1zquez.jpg/250px-Retrato_de_Juan_Pareja%2C_by_Diego_Vel%C3%A1zquez.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-15",
+          "nombre": "Diogo Spencer",
+          "dorsal": 20,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Pele_con_brasil_%28cropped%29.jpg/250px-Pele_con_brasil_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-16",
+          "nombre": "Sergi Gómez",
+          "dorsal": 21,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Sergi_G%C3%B3mez_-_RC_Celta_de_Vigo_-_WMES_01_%28cropped%29.jpg/250px-Sergi_G%C3%B3mez_-_RC_Celta_de_Vigo_-_WMES_01_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-17",
+          "nombre": "Figueiredo",
+          "dorsal": 22,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/261010_FC_%EC%84%9C%EC%9A%B8_vs_%EC%A0%9C%EC%A3%BC_%28Tobias_Figueiredo%29.jpg/250px-261010_FC_%EC%84%9C%EC%9A%B8_vs_%EC%A0%9C%EC%A3%BC_%28Tobias_Figueiredo%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-18",
+          "nombre": "André Paulo",
+          "dorsal": 23,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Paulo_Andre_2012_%28cropped%29.jpg/250px-Paulo_Andre_2012_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-19",
+          "nombre": "Mofe Jemide",
+          "dorsal": 24,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-20",
+          "nombre": "Ian Luccas",
+          "dorsal": 25,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-21",
+          "nombre": "Matheus França",
+          "dorsal": 26,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Viitorul_Constanta_vs._Flamengo_Rio_de_Janeiro_%28Spiel_um_den_f%C3%BCnften_Platz%29_24_%28Matheus_Fran%C3%A7a%29.jpg/250px-Viitorul_Constanta_vs._Flamengo_Rio_de_Janeiro_%28Spiel_um_den_f%C3%BCnften_Platz%29_24_%28Matheus_Fran%C3%A7a%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-22",
+          "nombre": "Toni Tamarit",
+          "dorsal": 27,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-23",
+          "nombre": "Matheus Mendes",
+          "dorsal": 31,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Nuno_Mendes_Croatia_v_Portugal_2_July_2026-135_%28cropped%29.jpg/250px-Nuno_Mendes_Croatia_v_Portugal_2_July_2026-135_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-24",
+          "nombre": "Bastien Meupiyou",
+          "dorsal": 33,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-25",
+          "nombre": "Rayan Lucas",
+          "dorsal": 35,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Malo_Gusto_France_v_Senegal_16_June_2026-399.jpg/250px-Malo_Gusto_France_v_Senegal_16_June_2026-399.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-26",
+          "nombre": "Francisco Chissumba",
+          "dorsal": 55,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        }
+      ],
+      "id": "lCWGA5RAY8I"
+    },
+    {
+      "nombre": "Italia",
+      "categoria": "seleccion",
+      "ciudad": "Roma",
+      "pais": "Italia",
+      "estadio": "Stadio Olimpico",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "n9sh07Lm54M"
+    },
+    {
+      "nombre": "Inglaterra",
+      "categoria": "seleccion",
+      "ciudad": "Londres",
+      "pais": "Inglaterra",
+      "estadio": "Wembley Stadium",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "rC8-SWStKS0"
+    },
+    {
+      "nombre": "Alemania",
+      "categoria": "seleccion",
+      "ciudad": "Berlín",
+      "pais": "Alemania",
+      "estadio": "Olympiastadion Berlín",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "IkcgSaBFjOs"
+    },
+    {
+      "nombre": "Francia",
+      "categoria": "seleccion",
+      "ciudad": "Saint-Denis",
+      "pais": "Francia",
+      "estadio": "Stade de France",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "UPBr120gi_A"
+    },
+    {
+      "nombre": "Barcelona",
+      "categoria": "club",
+      "ciudad": "Barcelona",
+      "pais": "Spain",
+      "estadio": "Camp Nou",
+      "fechaFundacion": 1899,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/529.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/19939.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "Npl3B7fDSmk"
+    },
+    {
+      "nombre": "Atletico Madrid",
+      "categoria": "club",
+      "ciudad": "Madrid",
+      "pais": "Spain",
+      "estadio": "Estádio Cívitas Metropolitano",
+      "fechaFundacion": 1903,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/530.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/19217.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "Qr42BdmBxQg"
+    },
+    {
+      "nombre": "Athletic Club",
+      "categoria": "club",
+      "ciudad": "Bilbao",
+      "pais": "Spain",
+      "estadio": "San Mamés Barria",
+      "fechaFundacion": 1898,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/531.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1460.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "r6RDTYbL2R4"
+    },
+    {
+      "nombre": "Valencia",
+      "categoria": "club",
+      "ciudad": "Valencia",
+      "pais": "Spain",
+      "estadio": "Estadio de Mestalla",
+      "fechaFundacion": 1919,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/532.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1497.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "FuRyH4md6u0"
+    },
+    {
+      "nombre": "Las Palmas",
+      "categoria": "club",
+      "ciudad": "Las Palmas de Gran Canaria",
+      "pais": "Spain",
+      "estadio": "Estadio de Gran Canaria",
+      "fechaFundacion": 1949,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/534.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1481.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "NNVd6VxaaAw"
+    },
+    {
+      "nombre": "Sevilla",
+      "categoria": "club",
+      "ciudad": "Sevilla",
+      "pais": "Spain",
+      "estadio": "Estadio Ramón Sánchez Pizjuán",
+      "fechaFundacion": 1890,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/536.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1494.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "APbPjRCGj10"
+    },
+    {
+      "nombre": "Leganes",
+      "categoria": "club",
+      "ciudad": "Leganés",
+      "pais": "Spain",
+      "estadio": "Estadio Municipal de Butarque",
+      "fechaFundacion": 1928,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/537.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1464.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "Qh4Q6phI2YY"
+    },
+    {
+      "nombre": "Celta Vigo",
+      "categoria": "club",
+      "ciudad": "Vigo",
+      "pais": "Spain",
+      "estadio": "Estadio Abanca-Balaídos",
+      "fechaFundacion": 1923,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/538.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/22784.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "CaeQl-fyr9s"
+    },
+    {
+      "nombre": "Espanyol",
+      "categoria": "club",
+      "ciudad": "Cornella de Llobregat",
+      "pais": "Spain",
+      "estadio": "Stage Front Stadium",
+      "fechaFundacion": 1900,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/540.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/20421.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "kzZK1fRyqck"
+    },
+    {
+      "nombre": "Real Madrid",
+      "categoria": "club",
+      "ciudad": "Madrid",
+      "pais": "Spain",
+      "estadio": "Estadio Santiago Bernabéu",
+      "fechaFundacion": 1902,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/541.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1456.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "ayjrOpVWmfw"
+    },
+    {
+      "nombre": "Alaves",
+      "categoria": "club",
+      "ciudad": "Vitoria-Gasteiz",
+      "pais": "Spain",
+      "estadio": "Estadio de Mendizorroza",
+      "fechaFundacion": 1921,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/542.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1470.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "3EbrPDpS_r0"
+    },
+    {
+      "nombre": "Real Betis",
+      "categoria": "club",
+      "ciudad": "Sevilla",
+      "pais": "Spain",
+      "estadio": "Estadio La Cartuja de Sevilla",
+      "fechaFundacion": 1907,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/543.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/22785.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "MuOHjYrsxyY"
+    },
+    {
+      "nombre": "Getafe",
+      "categoria": "club",
+      "ciudad": "Getafe",
+      "pais": "Spain",
+      "estadio": "Estadio Coliseum",
+      "fechaFundacion": 1983,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/546.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/20422.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "-6zJNsJgNB4"
+    },
+    {
+      "nombre": "Girona",
+      "categoria": "club",
+      "ciudad": "Girona",
+      "pais": "Spain",
+      "estadio": "Estadi Municipal de Montilivi",
+      "fechaFundacion": 1930,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/547.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1478.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "w3P9knqUHc0"
+    },
+    {
+      "nombre": "Real Sociedad",
+      "categoria": "club",
+      "ciudad": "Donostia-San Sebastián",
+      "pais": "Spain",
+      "estadio": "Reale Arena",
+      "fechaFundacion": 1909,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/548.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1491.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "joxuyhgHFx0"
+    },
+    {
+      "nombre": "Valladolid",
+      "categoria": "club",
+      "ciudad": "Valladolid",
+      "pais": "Spain",
+      "estadio": "Estadio Municipal José Zorrilla",
+      "fechaFundacion": 1928,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/720.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1492.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "Pwx648A1Ucs"
+    },
+    {
+      "nombre": "Osasuna",
+      "categoria": "club",
+      "ciudad": "Iruñea",
+      "pais": "Spain",
+      "estadio": "Estadio El Sadar",
+      "fechaFundacion": 1920,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/727.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1486.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "rxtnhnhBtjg"
+    },
+    {
+      "nombre": "Rayo Vallecano",
+      "categoria": "club",
+      "ciudad": "Madrid",
+      "pais": "Spain",
+      "estadio": "Estadio de Vallecas",
+      "fechaFundacion": 1924,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/728.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1488.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "g9_SsPOISVw"
+    },
+    {
+      "nombre": "Mallorca",
+      "categoria": "club",
+      "ciudad": "Palma de Mallorca",
+      "pais": "Spain",
+      "estadio": "Estadi Mallorca Son Moix",
+      "fechaFundacion": 1916,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/798.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/19940.png",
+      "competicionId": "2",
+      "competicionesIds": [
+        "2"
+      ],
+      "jugadores": [],
+      "id": "bDFYbZ0PX9Q"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
