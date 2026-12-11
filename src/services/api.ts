@@ -1,71 +1,54 @@
 import type {
-  Competicion,
-  Equipo,
-  IdEntidad,
-  NuevaCompeticion,
-  NuevoEquipo,
+  Competicion, Equipo, IdEntidad, NuevaCompeticion, NuevoEquipo,
+  Temporada, TemporadaParticipante, NuevaTemporada, NuevoTemporadaParticipante,
 } from "../types/Competicion";
 
-// URL base donde corre json-server
-const BASE_URL = "http://localhost:3000";
+/** URL del backend. En desarrollo puede apuntar a JSON Server. */
+const BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined)?.trim() ||
+  "http://localhost:3000";
 
-// Cliente genérico para operaciones CRUD sobre cualquier recurso del JSON
-function crearClienteRecurso<T, TNuevo>(recurso: string) {
-  const urlRecurso = `${BASE_URL}/${recurso}`;
-
-  // Obtiene todos los registros
-  async function getAll(signal?: AbortSignal): Promise<T[]> {
-    const res = await fetch(urlRecurso, { signal });
-    if (!res.ok) {
-      throw new Error(`Error al cargar ${recurso} (HTTP ${res.status})`);
-    }
-    return (await res.json()) as T[];
+async function comprobarRespuesta<T>(res: Response, recurso: string): Promise<T> {
+  if (!res.ok) {
+    const detalle = await res.text().catch(() => "");
+    throw new Error(
+      `Error en ${recurso} (HTTP ${res.status})${detalle ? `: ${detalle}` : ""}`,
+    );
   }
-
-  // Crea un nuevo registro (POST)
-  async function create(datos: TNuevo): Promise<T> {
-    const res = await fetch(urlRecurso, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos),
-    });
-    if (!res.ok) {
-      throw new Error(`Error al crear en ${recurso} (HTTP ${res.status})`);
-    }
-    return (await res.json()) as T;
-  }
-
-  // Actualiza un registro existente por id (PUT)
-  async function update(id: IdEntidad, datos: TNuevo): Promise<T> {
-    const res = await fetch(`${urlRecurso}/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos),
-    });
-    if (!res.ok) {
-      throw new Error(`Error al actualizar en ${recurso} (HTTP ${res.status})`);
-    }
-    return (await res.json()) as T;
-  }
-
-  // Elimina un registro por id (DELETE)
-  async function remove(id: IdEntidad): Promise<void> {
-    const res = await fetch(`${urlRecurso}/${id}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      throw new Error(`Error al eliminar en ${recurso} (HTTP ${res.status})`);
-    }
-  }
-
-  return { getAll, create, update, remove };
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
 }
 
-// API activa de competiciones
-export const competicionesApi = crearClienteRecurso<
-  Competicion,
-  NuevaCompeticion
->("competiciones");
+function crearClienteRecurso<T, TNuevo>(recurso: string) {
+  const url = `${BASE_URL.replace(/\/$/, "")}/${recurso}`;
+  return {
+    async getAll(signal?: AbortSignal): Promise<T[]> {
+      return comprobarRespuesta<T[]>(await fetch(url, { signal }), recurso);
+    },
+    async getById(id: IdEntidad, signal?: AbortSignal): Promise<T> {
+      return comprobarRespuesta<T>(await fetch(`${url}/${encodeURIComponent(String(id))}`, { signal }), recurso);
+    },
+    async create(datos: TNuevo): Promise<T> {
+      return comprobarRespuesta<T>(await fetch(url, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      }), recurso);
+    },
+    async update(id: IdEntidad, datos: Partial<TNuevo>): Promise<T> {
+      return comprobarRespuesta<T>(await fetch(`${url}/${encodeURIComponent(String(id))}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      }), recurso);
+    },
+    async remove(id: IdEntidad): Promise<void> {
+      const res = await fetch(`${url}/${encodeURIComponent(String(id))}`, { method: "DELETE" });
+      if (!res.ok) await comprobarRespuesta<void>(res, recurso);
+    },
+  };
+}
 
-// API preparada para futuras ampliaciones (equipos y nuevas tablas)
+export const competicionesApi = crearClienteRecurso<Competicion, NuevaCompeticion>("competiciones");
 export const equiposApi = crearClienteRecurso<Equipo, NuevoEquipo>("equipos");
+
+export const temporadasApi = crearClienteRecurso<Temporada, NuevaTemporada>("temporadas");
+export const temporadaParticipantesApi = crearClienteRecurso<TemporadaParticipante, NuevoTemporadaParticipante>("temporadaParticipantes");

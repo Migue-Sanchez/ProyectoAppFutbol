@@ -28,7 +28,7 @@ export function EquipoFormulario({
   const [pais, setPais] = useState(equipoInicial?.pais ?? "");
 
   const [fechaFundacion, setFechaFundacion] = useState(
-    String(equipoInicial?.fechaFundacion ?? 1900),
+    String(equipoInicial?.fechaFundacion ?? equipoInicial?.fechaFuncadion ?? 1900),
   );
 
   const [estadio, setEstadio] = useState(equipoInicial?.estadio ?? "");

@@ -1,0 +1,3819 @@
+{
+  "temporadas": [],
+  "temporadaParticipantes": [],
+
+  "competiciones": [
+    {
+      "nombre": "LaLiga EA Sports",
+      "pais": "España",
+      "confederacion": "UEFA",
+      "anioFundacion": 1929,
+      "numeroEquipos": 0,
+      "tipo": "liga",
+      "activa": true,
+      "ultimoCampeon": "FC Barcelona",
+      "notas": "Primera división del fútbol español con 20 equipos.",
+      "caracteristicas": ["VAR", "Descensos", "Clasificación Europea"],
+      "equiposParticipantes": [],
+      "logoUrl": "https://media.api-sports.io/football/leagues/140.png",
+      "ambito": "clubes",
+      "id": "2"
+    },
+    {
+      "nombre": "Premier League",
+      "pais": "Inglaterra",
+      "confederacion": "UEFA",
+      "anioFundacion": 1992,
+      "numeroEquipos": 20,
+      "tipo": "liga",
+      "activa": true,
+      "notas": "Liga inglesa, considerada una de las más competitivas del mundo.",
+      "caracteristicas": ["VAR", "Descensos", "Clasificación Europea"],
+      "equiposParticipantes": [],
+      "id": "3"
+    },
+    {
+      "nombre": "UEFA Europa League",
+      "pais": "Internacional",
+      "confederacion": "UEFA",
+      "anioFundacion": 1955,
+      "numeroEquipos": 36,
+      "tipo": "continental",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Fase Liga",
+        "Clasificación Europea",
+        "Eliminatoria Directa",
+        "Coeficiente UEFA"
+      ],
+      "equiposParticipantes": [],
+      "id": "LJ1QuJj0_8Y"
+    },
+    {
+      "nombre": "UEFA Conference League",
+      "pais": "Europa",
+      "confederacion": "UEFA",
+      "anioFundacion": 2020,
+      "numeroEquipos": 30,
+      "tipo": "continental",
+      "activa": true,
+      "caracteristicas": [
+        "VAR",
+        "Fase Liga",
+        "Clasificación Europea",
+        "Coeficiente UEFA"
+      ],
+      "equiposParticipantes": [],
+      "id": "HtauCEqlL6c"
+    },
+    {
+      "nombre": "Mundial de clubes",
+      "pais": "FIFA",
+      "anioFundacion": 2025,
+      "tipo": "intercontinental",
+      "activa": true,
+      "caracteristicas": ["VAR", "Fase Liga", "Eliminatoria Directa"],
+      "equiposParticipantes": ["Real Madrid"],
+      "notas": "",
+      "id": "gQBidpR6SSQ"
+    },
+    {
+      "nombre": "Mundial",
+      "pais": "FIFA",
+      "anioFundacion": 1930,
+      "tipo": "selecciones",
+      "activa": true,
+      "caracteristicas": ["VAR", "Fase Liga", "Eliminatoria Directa"],
+      "equiposParticipantes": [],
+      "notas": "",
+      "id": "1_Fl8LhlKYA"
+    },
+    {
+      "nombre": "Copa del Rey",
+      "pais": "España",
+      "anioFundacion": 1900,
+      "tipo": "copa",
+      "activa": true,
+      "caracteristicas": ["VAR", "Eliminatoria Directa"],
+      "equiposParticipantes": ["Real Madrid"],
+      "notas": "",
+      "id": "N0I_rjNGCmo"
+    },
+    {
+      "nombre": "Calcio",
+      "pais": "Italia",
+      "confederacion": "UEFA",
+      "anioFundacion": 1900,
+      "numeroEquipos": 20,
+      "tipo": "liga",
+      "activa": true,
+      "ultimoCampeon": "Napoles FC",
+      "caracteristicas": [],
+      "equiposParticipantes": [],
+      "id": "ZIIwJdaPmHQ"
+    },
+    {
+      "nombre": "BundesLiga",
+      "pais": "Alemania",
+      "confederacion": "UEFA",
+      "anioFundacion": 1920,
+      "numeroEquipos": 18,
+      "tipo": "liga",
+      "activa": true,
+      "notas": "0",
+      "caracteristicas": ["VAR"],
+      "equiposParticipantes": [],
+      "id": "ZhASmQM_41s"
+    },
+    {
+      "nombre": "LaLiga 2",
+      "pais": "España",
+      "confederacion": "UEFA",
+      "anioFundacion": 1920,
+      "numeroEquipos": 22,
+      "tipo": "liga",
+      "activa": true,
+      "notas": "Segunda division Española",
+      "caracteristicas": ["VAR"],
+      "equiposParticipantes": [],
+      "id": "XbT50sdWfME"
+    },
+    {
+      "nombre": "Carabao Cup",
+      "pais": "Inglaterra",
+      "anioFundacion": 1900,
+      "tipo": "copa",
+      "activa": true,
+      "notas": "Copa más antigua de la historia del futbol",
+      "caracteristicas": ["VAR"],
+      "equiposParticipantes": [],
+      "id": "PW0XH580eCY"
+    },
+    {
+      "nombre": "UEFA Champions League",
+      "pais": "Europa",
+      "confederacion": "UEFA",
+      "anioFundacion": 1929,
+      "tipo": "torneo_internacional",
+      "activa": true,
+      "ultimoCampeon": "Paris Saint Germain",
+      "id": "vGWpud63xuw"
+    },
+    {
+      "nombre": "Mundial de Clubes FIFA",
+      "pais": "Mundial",
+      "confederacion": "FIFA",
+      "anioFundacion": 2024,
+      "tipo": "torneo_internacional",
+      "ambito": "clubes",
+      "activa": true,
+      "notas": "Sincronizada desde API-Sports (League ID 15, temporada 2024).",
+      "id": "YI5NC58jK50"
+    }
+  ],
+  "equipos": [
+    {
+      "nombre": "Real Madrid CF",
+      "categoria": "club",
+      "ciudad": "Madrid",
+      "pais": "España",
+      "estadio": "Estadio Santiago Bernabeu",
+      "fechaFuncadion": 1901,
+      "activo": true,
+      "competicionId": "gQBidpR6SSQ",
+      "competicionesIds": ["gQBidpR6SSQ"],
+      "jugadores": [
+        {
+          "id": "wiki-real madrid cf-1",
+          "nombre": "Thibaut Courtois",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 935,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/w5p8eo1788111831.png"
+        },
+        {
+          "id": "wiki-real madrid cf-2",
+          "nombre": "Raúl Asencio",
+          "dorsal": 2,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 675,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/ocvdwg1788111998.png"
+        },
+        {
+          "id": "wiki-real madrid cf-3",
+          "nombre": "Éder Militão",
+          "dorsal": 3,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 3,
+            "asistencias": 2,
+            "minutos": 1387,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/xo4fdb1788112164.png"
+        },
+        {
+          "id": "wiki-real madrid cf-4",
+          "nombre": "Dean Huijsen",
+          "dorsal": 4,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 0,
+            "asistencias": 4,
+            "minutos": 1037,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/8o5pj11788112604.png"
+        },
+        {
+          "id": "wiki-real madrid cf-5",
+          "nombre": "Jude Bellingham",
+          "dorsal": 5,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 2,
+            "asistencias": 3,
+            "minutos": 603,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/7idg7x1788113677.png"
+        },
+        {
+          "id": "wiki-real madrid cf-6",
+          "nombre": "Eduardo Camavinga",
+          "dorsal": 6,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 3,
+            "asistencias": 5,
+            "minutos": 1173,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/vt1f141788113742.png"
+        },
+        {
+          "id": "wiki-real madrid cf-7",
+          "nombre": "Vinícius Júnior",
+          "dorsal": 7,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 8,
+            "asistencias": 6,
+            "minutos": 1071,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/z5o9zt1788114155.png"
+        },
+        {
+          "id": "wiki-real madrid cf-8",
+          "nombre": "Federico Valverde",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 3,
+            "asistencias": 3,
+            "minutos": 663,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/6rcajb1788113814.png"
+        },
+        {
+          "id": "wiki-real madrid cf-9",
+          "nombre": "Endrick",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 13,
+            "asistencias": 4,
+            "minutos": 1589,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/lhg9vv1788114231.png"
+        },
+        {
+          "id": "wiki-real madrid cf-10",
+          "nombre": "Kylian Mbappé",
+          "dorsal": 10,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 12,
+            "asistencias": 3,
+            "minutos": 1071,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/cxrmkm1788114306.png"
+        },
+        {
+          "id": "wiki-real madrid cf-11",
+          "nombre": "Rodrygo",
+          "dorsal": 11,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 21,
+            "goles": 15,
+            "asistencias": 6,
+            "minutos": 1679,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/0l7szu1788114374.png"
+        },
+        {
+          "id": "wiki-real madrid cf-12",
+          "nombre": "Trent Alexander-Arnold",
+          "dorsal": 12,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 21,
+            "goles": 0,
+            "asistencias": 1,
+            "minutos": 1287,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/n056fr1788112698.png"
+        },
+        {
+          "id": "wiki-real madrid cf-13",
+          "nombre": "Andriy Lunin",
+          "dorsal": 13,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 869,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/eg2iom1788111915.png"
+        },
+        {
+          "id": "wiki-real madrid cf-14",
+          "nombre": "Aurélien Tchouaméni",
+          "dorsal": 14,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 2,
+            "asistencias": 3,
+            "minutos": 1395,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/8ov2ro1788113887.png"
+        },
+        {
+          "id": "wiki-real madrid cf-15",
+          "nombre": "Arda Güler",
+          "dorsal": 15,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 1,
+            "asistencias": 4,
+            "minutos": 663,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/ye6tv41788113953.png"
+        },
+        {
+          "id": "wiki-real madrid cf-16",
+          "nombre": "Ibrahima Konaté",
+          "dorsal": 16,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 15,
+            "goles": 1,
+            "asistencias": 4,
+            "minutos": 1125,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/ffno6e1788113224.png"
+        },
+        {
+          "id": "wiki-real madrid cf-17",
+          "nombre": "Marc Cucurella",
+          "dorsal": 17,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 1,
+            "asistencias": 3,
+            "minutos": 675,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/akqzjg1788113292.png"
+        },
+        {
+          "id": "wiki-real madrid cf-18",
+          "nombre": "Álvaro Carreras",
+          "dorsal": 18,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 2,
+            "asistencias": 3,
+            "minutos": 849,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/cn44j11788113370.png"
+        },
+        {
+          "id": "wiki-real madrid cf-19",
+          "nombre": "Carlos Espí",
+          "dorsal": 19,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 14,
+            "asistencias": 5,
+            "minutos": 1387,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Muntanya_de_les_Creus%2C_vista_des_de_Tavernes.JPG/250px-Muntanya_de_les_Creus%2C_vista_des_de_Tavernes.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-real madrid cf-20",
+          "nombre": "Bernardo Silva",
+          "dorsal": 20,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 1,
+            "asistencias": 7,
+            "minutos": 583,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/zfv07e1788114024.png"
+        },
+        {
+          "id": "wiki-real madrid cf-21",
+          "nombre": "Brahim Díaz",
+          "dorsal": 21,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 14,
+            "asistencias": 5,
+            "minutos": 1577,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/izl76o1788114611.png"
+        },
+        {
+          "id": "wiki-real madrid cf-22",
+          "nombre": "Antonio Rüdiger",
+          "dorsal": 22,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 3,
+            "asistencias": 4,
+            "minutos": 1241,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/5asi451788113447.png"
+        },
+        {
+          "id": "wiki-real madrid cf-23",
+          "nombre": "Ferland Mendy",
+          "dorsal": 23,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 1,
+            "asistencias": 3,
+            "minutos": 1273,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/1pewgz1788113536.png"
+        },
+        {
+          "id": "wiki-real madrid cf-24",
+          "nombre": "Denzel Dumfries",
+          "dorsal": 24,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 1197,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/cjai9h1788113606.png"
+        },
+        {
+          "id": "wiki-real madrid cf-25",
+          "nombre": "Yan Diomande",
+          "dorsal": 25,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 14,
+            "asistencias": 5,
+            "minutos": 1311,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/p2z4n01788114681.png"
+        },
+        {
+          "id": "wiki-real madrid cf-26",
+          "nombre": "Thiago Pitarch",
+          "dorsal": 27,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 5,
+            "asistencias": 7,
+            "minutos": 1197,
+            "actualizadoEn": "19:27"
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/rsya0t1788114088.png"
+        }
+      ],
+      "id": "cJkCpx4jXac"
+    },
+    {
+      "nombre": "Arsenal",
+      "ciudad": "Londres",
+      "pais": "Inglaterra",
+      "fechaFuncadion": 1900,
+      "estadio": "Emirates Stadium",
+      "competicionesIds": ["3"],
+      "competicionId": "3",
+      "activo": true,
+      "jugadores": [
+        {
+          "id": "wiki-arsenal-1",
+          "nombre": "David Raya",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 793,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-2",
+          "nombre": "William Saliba",
+          "dorsal": 2,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 3,
+            "asistencias": 3,
+            "minutos": 585,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-3",
+          "nombre": "Cristhian Mosquera",
+          "dorsal": 3,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 12,
+            "goles": 2,
+            "asistencias": 2,
+            "minutos": 960,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-4",
+          "nombre": "Ben White",
+          "dorsal": 4,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 14,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 980,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-5",
+          "nombre": "Piero Hincapié",
+          "dorsal": 5,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 20,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 1240,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-6",
+          "nombre": "Gabriel Magalhães",
+          "dorsal": 6,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 1207,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-7",
+          "nombre": "Bukayo Saka",
+          "dorsal": 7,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 8,
+            "asistencias": 6,
+            "minutos": 819,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-8",
+          "nombre": "Martin Ødegaard",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 6,
+            "asistencias": 7,
+            "minutos": 819,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-9",
+          "nombre": "Eberechi Eze",
+          "dorsal": 10,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 15,
+            "goles": 1,
+            "asistencias": 9,
+            "minutos": 975,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-10",
+          "nombre": "Jurriën Timber",
+          "dorsal": 12,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 8,
+            "goles": 2,
+            "asistencias": 2,
+            "minutos": 640,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-11",
+          "nombre": "Kepa Arrizabalaga",
+          "dorsal": 13,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 8,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 608,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-12",
+          "nombre": "Viktor Gyökeres",
+          "dorsal": 14,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 8,
+            "asistencias": 6,
+            "minutos": 793,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-13",
+          "nombre": "Ezri Konsa",
+          "dorsal": 15,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 12,
+            "goles": 0,
+            "asistencias": 1,
+            "minutos": 744,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-14",
+          "nombre": "Christos Tzolis",
+          "dorsal": 17,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 5,
+            "asistencias": 3,
+            "minutos": 780,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-15",
+          "nombre": "Noni Madueke",
+          "dorsal": 20,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 8,
+            "goles": 3,
+            "asistencias": 1,
+            "minutos": 544,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-16",
+          "nombre": "Mikel Merino",
+          "dorsal": 23,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 3,
+            "asistencias": 4,
+            "minutos": 840,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-17",
+          "nombre": "Kai Havertz",
+          "dorsal": 29,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 8,
+            "asistencias": 6,
+            "minutos": 1131,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-18",
+          "nombre": "Illan Meslier",
+          "dorsal": 30,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 1615,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-19",
+          "nombre": "Riccardo Calafiori",
+          "dorsal": 33,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 1131,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-20",
+          "nombre": "Martín Zubimendi",
+          "dorsal": 36,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 2,
+            "asistencias": 2,
+            "minutos": 1184,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-21",
+          "nombre": "Bruno Guimarães",
+          "dorsal": 39,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 2,
+            "asistencias": 6,
+            "minutos": 1248,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-22",
+          "nombre": "Declan Rice",
+          "dorsal": 41,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 18,
+            "goles": 4,
+            "asistencias": 8,
+            "minutos": 1584,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-23",
+          "nombre": "Myles Lewis-Skelly",
+          "dorsal": 49,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 21,
+            "goles": 3,
+            "asistencias": 4,
+            "minutos": 1281,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-24",
+          "nombre": "Ethan Nwaneri",
+          "dorsal": 22,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 8,
+            "goles": 3,
+            "asistencias": 1,
+            "minutos": 560,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-25",
+          "nombre": "Tommy Setford",
+          "dorsal": 35,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 765,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "wiki-arsenal-26",
+          "nombre": "Jaden Dixon",
+          "dorsal": 40,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 0,
+            "asistencias": 1,
+            "minutos": 1056,
+            "actualizadoEn": "19:20"
+          }
+        }
+      ],
+      "id": "qvwUsqBD3hc"
+    },
+    {
+      "nombre": "Barcelona F C",
+      "categoria": "club",
+      "ciudad": "Barcelona",
+      "pais": "España",
+      "estadio": "Nou camp",
+      "fechaFuncadion": 1900,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [
+        {
+          "id": "wiki-barcelona f c-1",
+          "nombre": "Joan Garcia",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 975,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-2",
+          "nombre": "João Cancelo",
+          "dorsal": 2,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 2,
+            "asistencias": 0,
+            "minutos": 1344,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-3",
+          "nombre": "Alejandro Balde",
+          "dorsal": 3,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 2,
+            "asistencias": 1,
+            "minutos": 1216,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-4",
+          "nombre": "Brian Fariñas",
+          "dorsal": 4,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 3,
+            "asistencias": 3,
+            "minutos": 1139,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-5",
+          "nombre": "Pau Cubarsí",
+          "dorsal": 5,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 1121,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-6",
+          "nombre": "Gavi",
+          "dorsal": 6,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 2,
+            "asistencias": 7,
+            "minutos": 639,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-7",
+          "nombre": "Fermín López",
+          "dorsal": 7,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 4,
+            "asistencias": 9,
+            "minutos": 715,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-8",
+          "nombre": "Pedri",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 20,
+            "goles": 6,
+            "asistencias": 8,
+            "minutos": 1280,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-9",
+          "nombre": "Gabriel Jesus",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 5,
+            "asistencias": 3,
+            "minutos": 860,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-10",
+          "nombre": "Lamine Yamal",
+          "dorsal": 10,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 18,
+            "goles": 13,
+            "asistencias": 4,
+            "minutos": 1188,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-11",
+          "nombre": "Raphinha",
+          "dorsal": 11,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 12,
+            "asistencias": 3,
+            "minutos": 1445,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-12",
+          "nombre": "Xavi Espart",
+          "dorsal": 12,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 3,
+            "asistencias": 0,
+            "minutos": 1615,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-13",
+          "nombre": "Wojciech Szczęsny",
+          "dorsal": 13,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 21,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 1575,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-14",
+          "nombre": "Karim Adeyemi",
+          "dorsal": 14,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 18,
+            "goles": 13,
+            "asistencias": 4,
+            "minutos": 1224,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-15",
+          "nombre": "Andreas Christensen",
+          "dorsal": 15,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 2,
+            "asistencias": 2,
+            "minutos": 720,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-16",
+          "nombre": "Rodri",
+          "dorsal": 16,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 18,
+            "goles": 4,
+            "asistencias": 8,
+            "minutos": 1584,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-17",
+          "nombre": "Anthony Gordon",
+          "dorsal": 17,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 12,
+            "goles": 7,
+            "asistencias": 5,
+            "minutos": 696,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-18",
+          "nombre": "Gerard Martín",
+          "dorsal": 18,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 8,
+            "goles": 0,
+            "asistencias": 4,
+            "minutos": 528,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-19",
+          "nombre": "Roony Bardghji",
+          "dorsal": 19,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 11,
+            "asistencias": 2,
+            "minutos": 1120,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-20",
+          "nombre": "Dani Olmo",
+          "dorsal": 20,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 15,
+            "goles": 1,
+            "asistencias": 3,
+            "minutos": 1245,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-21",
+          "nombre": "Frenkie de Jong",
+          "dorsal": 21,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 4,
+            "asistencias": 9,
+            "minutos": 803,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-22",
+          "nombre": "Marc Bernal",
+          "dorsal": 22,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 21,
+            "goles": 7,
+            "asistencias": 7,
+            "minutos": 1323,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-23",
+          "nombre": "Jules Koundé",
+          "dorsal": 23,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 21,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 1491,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-24",
+          "nombre": "Eric Garcia",
+          "dorsal": 24,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 12,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 1032,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-25",
+          "nombre": "Dominik Livaković",
+          "dorsal": 25,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 825,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        },
+        {
+          "id": "wiki-barcelona f c-26",
+          "nombre": "Jesse Bisiwu",
+          "dorsal": 27,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 6,
+            "asistencias": 4,
+            "minutos": 803,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0,
+            "actualizadoEn": "19:21"
+          }
+        }
+      ],
+      "id": "nE3p7qyn5nY"
+    },
+    {
+      "nombre": "Granada CF",
+      "categoria": "club",
+      "ciudad": "Granada",
+      "pais": "España",
+      "estadio": "Los Carmenes",
+      "fechaFuncadion": 1900,
+      "activo": true,
+      "competicionId": "XbT50sdWfME",
+      "competicionesIds": ["XbT50sdWfME"],
+      "jugadores": [],
+      "id": "iK48VKeLAyo"
+    },
+    {
+      "nombre": "Atletico de Madrid",
+      "ciudad": "Madrid",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Metropolitano",
+      "competicionesIds": [],
+      "activo": true,
+      "jugadores": [
+        {
+          "id": "wiki-atletico de madrid-1",
+          "nombre": "Juan Musso",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/401mle1762287491.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-2",
+          "nombre": "Obed Vargas",
+          "dorsal": 3,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/31voia1794947262.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-3",
+          "nombre": "Rodrigo Mendoza",
+          "dorsal": 4,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/hl894m1794920551.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-4",
+          "nombre": "Johnny Cardoso",
+          "dorsal": 5,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/d79fh71794946966.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-5",
+          "nombre": "Koke",
+          "dorsal": 6,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/dy8l941762288151.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-6",
+          "nombre": "Lee Kang-in",
+          "dorsal": 7,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/nokh2f1792179096.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-7",
+          "nombre": "Pablo Barrios",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/n2gd961794946889.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-8",
+          "nombre": "Alexander Sørloth",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/kx86zz1794920774.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-9",
+          "nombre": "Álex Baena",
+          "dorsal": 10,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/zgacyt1794920696.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-10",
+          "nombre": "Ademola Lookman",
+          "dorsal": 11,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/wg0pod1772033492.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-11",
+          "nombre": "Jan Oblak",
+          "dorsal": 13,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/akfmb31762287556.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-12",
+          "nombre": "Marcos Llorente",
+          "dorsal": 14,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/40qg881794947098.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-13",
+          "nombre": "Jonathan David",
+          "dorsal": 15,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/821wys1794920333.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-14",
+          "nombre": "Arnau Ortiz",
+          "dorsal": 16,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/1jbr2h1794920634.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-15",
+          "nombre": "Dávid Hancko",
+          "dorsal": 17,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/k77zyf1794947032.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-16",
+          "nombre": "Marc Pubill",
+          "dorsal": 18,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/dganyd1794920838.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-17",
+          "nombre": "Julián Alvarez",
+          "dorsal": 19,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/91pla41762288186.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-18",
+          "nombre": "Giuliano Simeone",
+          "dorsal": 20,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/rmxhng1794947188.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-19",
+          "nombre": "Cristian Romero",
+          "dorsal": 21,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/l731ix1792179437.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-20",
+          "nombre": "Alejandro Grimaldo",
+          "dorsal": 22,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/x9is0o1794689223.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-21",
+          "nombre": "Morten Hjulmand",
+          "dorsal": 23,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/bwtlqu1794920428.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-22",
+          "nombre": "Robin Le Normand",
+          "dorsal": 24,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/30uc0h1794920902.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-23",
+          "nombre": "Salvi Esquivel",
+          "dorsal": 25,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/nvqsne1795438802.png"
+        },
+        {
+          "id": "wiki-atletico de madrid-24",
+          "nombre": "Dani Martínez",
+          "dorsal": 30,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/GFC_CDM_._%2816515595127%29_%28cropped%29.jpg/250px-GFC_CDM_._%2816515595127%29_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-atletico de madrid-25",
+          "nombre": "Romeo Hueso",
+          "dorsal": 26,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-atletico de madrid-26",
+          "nombre": "Jorge Domínguez",
+          "dorsal": 27,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/jn3c8s1794921147.png"
+        }
+      ],
+      "id": "1orPROmQCAM"
+    },
+    {
+      "nombre": "Manchester City",
+      "ciudad": "Machester",
+      "pais": "Inglaterra",
+      "fechaFuncadion": 1910,
+      "estadio": "Ethiad Stadium",
+      "competicionesIds": ["3"],
+      "competicionId": "3",
+      "activo": true,
+      "jugadores": [
+        {
+          "id": "wiki-manchester city-1",
+          "nombre": "Gianluigi Donnarumma",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 1173,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-2",
+          "nombre": "Rúben Dias",
+          "dorsal": 3,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 8,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 560,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-3",
+          "nombre": "Elliot Anderson",
+          "dorsal": 5,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 15,
+            "goles": 1,
+            "asistencias": 5,
+            "minutos": 1275,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-4",
+          "nombre": "Marc Guéhi",
+          "dorsal": 6,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 3,
+            "asistencias": 4,
+            "minutos": 1513,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-5",
+          "nombre": "Iliman Ndiaye",
+          "dorsal": 7,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 5,
+            "asistencias": 3,
+            "minutos": 640,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-6",
+          "nombre": "Mateo Kovačić",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 20,
+            "goles": 6,
+            "asistencias": 8,
+            "minutos": 1280,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-7",
+          "nombre": "Erling Haaland",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 5,
+            "asistencias": 3,
+            "minutos": 800,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-8",
+          "nombre": "Rayan Cherki",
+          "dorsal": 10,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 15,
+            "goles": 1,
+            "asistencias": 9,
+            "minutos": 975,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-9",
+          "nombre": "Jérémy Doku",
+          "dorsal": 11,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 12,
+            "asistencias": 3,
+            "minutos": 1309,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-10",
+          "nombre": "Marcus Bettinelli",
+          "dorsal": 13,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 603,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-11",
+          "nombre": "Enzo Fernández",
+          "dorsal": 17,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 6,
+            "asistencias": 3,
+            "minutos": 975,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-12",
+          "nombre": "Rayan Aït-Nouri",
+          "dorsal": 21,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 3,
+            "asistencias": 3,
+            "minutos": 1445,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-13",
+          "nombre": "Vitor Reis",
+          "dorsal": 22,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 3,
+            "asistencias": 3,
+            "minutos": 845,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-14",
+          "nombre": "Joško Gvardiol",
+          "dorsal": 24,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 12,
+            "goles": 2,
+            "asistencias": 1,
+            "minutos": 1056,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-15",
+          "nombre": "Matheus Nunes",
+          "dorsal": 27,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 18,
+            "goles": 0,
+            "asistencias": 3,
+            "minutos": 1332,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-16",
+          "nombre": "Gerónimo Rulli",
+          "dorsal": 28,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 880,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-17",
+          "nombre": "Ayyoub Bouaddi",
+          "dorsal": 32,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 4,
+            "asistencias": 5,
+            "minutos": 759,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-18",
+          "nombre": "Nico O'Reilly",
+          "dorsal": 33,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 10,
+            "goles": 3,
+            "asistencias": 6,
+            "minutos": 780,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-19",
+          "nombre": "Allan",
+          "dorsal": 37,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 14,
+            "goles": 9,
+            "asistencias": 7,
+            "minutos": 1008,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-20",
+          "nombre": "Antoine Semenyo",
+          "dorsal": 42,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 11,
+            "asistencias": 2,
+            "minutos": 1152,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-21",
+          "nombre": "Abdukodir Khusanov",
+          "dorsal": 45,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 12,
+            "goles": 0,
+            "asistencias": 1,
+            "minutos": 984,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-22",
+          "nombre": "Phil Foden",
+          "dorsal": 47,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 11,
+            "goles": 4,
+            "asistencias": 3,
+            "minutos": 649,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-23",
+          "nombre": "Ryan McAidoo",
+          "dorsal": 56,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 18,
+            "goles": 13,
+            "asistencias": 4,
+            "minutos": 1152,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-24",
+          "nombre": "Kaden Braithwaite",
+          "dorsal": 61,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 15,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 945,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-25",
+          "nombre": "Floyd Samba",
+          "dorsal": 75,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 14,
+            "goles": 7,
+            "asistencias": 4,
+            "minutos": 1064,
+            "actualizadoEn": "19:17"
+          }
+        },
+        {
+          "id": "wiki-manchester city-26",
+          "nombre": "Rico Lewis",
+          "dorsal": 82,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 17,
+            "goles": 1,
+            "asistencias": 2,
+            "minutos": 1343,
+            "actualizadoEn": "19:17"
+          }
+        }
+      ],
+      "id": "S3Qwif1rOEM"
+    },
+    {
+      "nombre": "AC Milan",
+      "ciudad": "Milan",
+      "pais": "Italia",
+      "fechaFuncadion": 1900,
+      "estadio": "San Siro",
+      "competicionesIds": ["ZIIwJdaPmHQ"],
+      "competicionId": "ZIIwJdaPmHQ",
+      "activo": true,
+      "jugadores": [
+        {
+          "id": "wiki-ac milan-1",
+          "nombre": "Pietro Terracciano",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/ik5rvb1795643339.png"
+        },
+        {
+          "id": "wiki-ac milan-2",
+          "nombre": "Pervis Estupiñán",
+          "dorsal": 2,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/xufhtc1795642870.png"
+        },
+        {
+          "id": "wiki-ac milan-3",
+          "nombre": "Koni De Winter",
+          "dorsal": 5,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/2j6asr1795643449.png"
+        },
+        {
+          "id": "wiki-ac milan-4",
+          "nombre": "Ruben Loftus-Cheek",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/m1zxsg1795643098.png"
+        },
+        {
+          "id": "wiki-ac milan-5",
+          "nombre": "Gonçalo Ramos",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/wxr6d31795643292.png"
+        },
+        {
+          "id": "wiki-ac milan-6",
+          "nombre": "Christian Pulisic",
+          "dorsal": 11,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/h5hpmh1795643229.png"
+        },
+        {
+          "id": "wiki-ac milan-7",
+          "nombre": "Adrien Rabiot",
+          "dorsal": 12,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/av63j31795643247.png"
+        },
+        {
+          "id": "wiki-ac milan-8",
+          "nombre": "Sankhoun Diawara",
+          "dorsal": 13,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-ac milan-9",
+          "nombre": "Luka Modrić",
+          "dorsal": 14,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/ieemtj1795643143.png"
+        },
+        {
+          "id": "wiki-ac milan-10",
+          "nombre": "Mike Maignan",
+          "dorsal": 16,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/svyfxv1795643123.png"
+        },
+        {
+          "id": "wiki-ac milan-11",
+          "nombre": "Omari Hutchinson",
+          "dorsal": 20,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/alofwf1795643060.png"
+        },
+        {
+          "id": "wiki-ac milan-12",
+          "nombre": "Samuel Chukwueze",
+          "dorsal": 21,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/qjyq061795642805.png"
+        },
+        {
+          "id": "wiki-ac milan-13",
+          "nombre": "Diego Moreira",
+          "dorsal": 22,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/p5zb8c1795643163.png"
+        },
+        {
+          "id": "wiki-ac milan-14",
+          "nombre": "Fikayo Tomori",
+          "dorsal": 23,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/dxafi81795643410.png"
+        },
+        {
+          "id": "wiki-ac milan-15",
+          "nombre": "Christian Comotto",
+          "dorsal": 28,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/1_arsenal_crystal_palace_epl_champions_2026.jpg/250px-1_arsenal_crystal_palace_epl_champions_2026.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-ac milan-16",
+          "nombre": "Ardon Jashari",
+          "dorsal": 30,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/xdmjkb1795643079.png"
+        },
+        {
+          "id": "wiki-ac milan-17",
+          "nombre": "Strahinja Pavlović",
+          "dorsal": 31,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/z7xvog1795643209.png"
+        },
+        {
+          "id": "wiki-ac milan-18",
+          "nombre": "Davide Bartesaghi",
+          "dorsal": 33,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/izcs051795642760.png"
+        },
+        {
+          "id": "wiki-ac milan-19",
+          "nombre": "Mario Gila",
+          "dorsal": 34,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/c02hzv1795643040.png"
+        },
+        {
+          "id": "wiki-ac milan-20",
+          "nombre": "Valeri Vladimirov",
+          "dorsal": 35,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-ac milan-21",
+          "nombre": "Filippo Terracciano",
+          "dorsal": 42,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/kdps0j1795643358.png"
+        },
+        {
+          "id": "wiki-ac milan-22",
+          "nombre": "Matteo Gabbia",
+          "dorsal": 46,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/pfhlo41795642951.png"
+        },
+        {
+          "id": "wiki-ac milan-23",
+          "nombre": "Alexis Saelemaekers",
+          "dorsal": 56,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/jrndxl1795643315.png"
+        },
+        {
+          "id": "wiki-ac milan-24",
+          "nombre": "Alphadjo Cisse",
+          "dorsal": 70,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/qxazq61795642820.png"
+        },
+        {
+          "id": "wiki-ac milan-25",
+          "nombre": "Francesco Camarda",
+          "dorsal": 73,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/x8gl1l1795642789.png"
+        },
+        {
+          "id": "wiki-ac milan-26",
+          "nombre": "Yunus Musah",
+          "dorsal": 80,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/15vfkw1795643189.png"
+        }
+      ],
+      "id": "31rGSRyXsv8"
+    },
+    {
+      "nombre": "R S D Alcalá",
+      "ciudad": "Alcalá de Henares",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Estadio Municipal del Val",
+      "competicionesIds": ["XbT50sdWfME"],
+      "competicionId": "XbT50sdWfME",
+      "activo": true,
+      "jugadores": [],
+      "id": "cju_DkdysSM"
+    },
+    {
+      "nombre": "Sestao CF",
+      "ciudad": "Bilbao",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "Las Llanas",
+      "competicionesIds": ["XbT50sdWfME"],
+      "competicionId": "XbT50sdWfME",
+      "activo": true,
+      "jugadores": [
+        {
+          "id": "34442484",
+          "nombre": "Adri Carrión",
+          "dorsal": 20,
+          "posicion": "Delantero",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 16,
+            "goles": 11,
+            "asistencias": 2,
+            "minutos": 928,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34258096",
+          "nombre": "Adri Miranda",
+          "dorsal": 21,
+          "posicion": "Defensa",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 14,
+            "goles": 2,
+            "asistencias": 0,
+            "minutos": 1176,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34234968",
+          "nombre": "Álvaro Gutiérrez Gete",
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 6,
+            "asistencias": 9,
+            "minutos": 1157,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34234971",
+          "nombre": "Álvaro Mateo Montiel",
+          "posicion": "Defensa",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 1,
+            "asistencias": 1,
+            "minutos": 567,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34442485",
+          "nombre": "Ander Laka",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 19,
+            "goles": 5,
+            "asistencias": 3,
+            "minutos": 1577,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34287944",
+          "nombre": "Andoni Ugarte",
+          "dorsal": 5,
+          "posicion": "Defensa",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 9,
+            "goles": 3,
+            "asistencias": 4,
+            "minutos": 801,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34258333",
+          "nombre": "Diego Aznar",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 14,
+            "goles": 9,
+            "asistencias": 7,
+            "minutos": 1064,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34251184",
+          "nombre": "Erlantz Palacín Alfonso",
+          "dorsal": 17,
+          "posicion": "Defensa",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 8,
+            "goles": 2,
+            "asistencias": 3,
+            "minutos": 672,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34234970",
+          "nombre": "Gorka Garai Asla",
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 13,
+            "goles": 6,
+            "asistencias": 3,
+            "minutos": 1079,
+            "actualizadoEn": "19:20"
+          }
+        },
+        {
+          "id": "34234967",
+          "nombre": "Jon Cabo Madariaga",
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 21,
+            "goles": 7,
+            "asistencias": 7,
+            "minutos": 1659,
+            "actualizadoEn": "19:20"
+          }
+        }
+      ],
+      "id": "Xud5RaF5Czk"
+    },
+    {
+      "nombre": "Real Betis Balompie",
+      "categoria": "club",
+      "ciudad": "Sevilla",
+      "pais": "España",
+      "estadio": "Benito Villamarin",
+      "fechaFuncadion": 1900,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "JMW7ycVKg30"
+    },
+    {
+      "nombre": "Villarreal",
+      "ciudad": "Villarreal",
+      "pais": "España",
+      "fechaFuncadion": 1900,
+      "estadio": "La Ceramica",
+      "competicionesIds": ["2"],
+      "competicionId": "2",
+      "activo": true,
+      "jugadores": [],
+      "categoria": "club",
+      "escudoUrl": "https://media.api-sports.io/football/teams/533.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1498.png",
+      "id": "uYElMG-91mk"
+    },
+    {
+      "nombre": "Athletic Club de Bilbao",
+      "ciudad": "Bilbao",
+      "pais": "España",
+      "estadio": "San Mames",
+      "fechaFuncadion": 1898,
+      "activo": true,
+      "competicionId": "LJ1QuJj0_8Y",
+      "competicionesIds": ["LJ1QuJj0_8Y", "N0I_rjNGCmo"],
+      "jugadores": [],
+      "id": "uEzwUIU7TxU"
+    },
+    {
+      "nombre": "España",
+      "categoria": "seleccion",
+      "ciudad": "Madrid",
+      "pais": "España",
+      "estadio": "Estadio Santiago Bernabéu",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [
+        {
+          "id": "34174104",
+          "nombre": "Álex Baena",
+          "dorsal": 10,
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/zgacyt1794920696.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34160527",
+          "nombre": "Álex Grimaldo",
+          "dorsal": 22,
+          "posicion": "Defensa",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/x9is0o1794689223.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34149296",
+          "nombre": "Aymeric Laporte",
+          "dorsal": 14,
+          "posicion": "Defensa",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/xbi5721794950588.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34149265",
+          "nombre": "Borja Iglesias",
+          "dorsal": 7,
+          "posicion": "Delantero",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/mrr5cf1724495214.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34168363",
+          "nombre": "Dani Olmo",
+          "dorsal": 20,
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/s9hzoh1725611346.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34148681",
+          "nombre": "David Raya",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/esy9341788606559.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34172241",
+          "nombre": "Eric García",
+          "dorsal": 24,
+          "posicion": "Defensa",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/agfrk61726510225.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34163617",
+          "nombre": "Fabián Ruiz",
+          "dorsal": 8,
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/wq4dxd1766335227.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34163478",
+          "nombre": "Ferran Torres",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/feey201726510461.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "34193417",
+          "nombre": "Gavi",
+          "dorsal": 6,
+          "posicion": "Centrocampista",
+          "nacionalidad": "Spain",
+          "fotoUrl": "https://r2.thesportsdb.com/images/media/player/cutout/amm91q1726510077.png",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        }
+      ],
+      "id": "5nziZozjETA"
+    },
+    {
+      "nombre": "Brasil",
+      "categoria": "seleccion",
+      "ciudad": "Río de Janeiro",
+      "pais": "Brasil",
+      "estadio": "Estadio Maracaná",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [
+        {
+          "id": "wiki-brasil-1",
+          "nombre": "SLV",
+          "dorsal": 6,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Robert_Harvey.jpg/250px-Robert_Harvey.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        }
+      ],
+      "id": "KhFTT-Tl7Qk"
+    },
+    {
+      "nombre": "Holanda",
+      "categoria": "seleccion",
+      "ciudad": "Ámsterdam",
+      "pais": "Holanda",
+      "estadio": "Johan Cruijff ArenA",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "E-7mPrsrf-w"
+    },
+    {
+      "nombre": "Portugal",
+      "categoria": "seleccion",
+      "ciudad": "Lisboa",
+      "pais": "Portugal",
+      "estadio": "Estádio da Luz",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [
+        {
+          "id": "wiki-portugal-1",
+          "nombre": "Noah Raveyre",
+          "dorsal": 1,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/NoahsSacrifice.JPG/250px-NoahsSacrifice.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-2",
+          "nombre": "Nabil Touaizi",
+          "dorsal": 2,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Yangel_Clemente_Herrera_Ravelo.jpg/250px-Yangel_Clemente_Herrera_Ravelo.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-3",
+          "nombre": "Julián Martínez",
+          "dorsal": 3,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/D%27esquerra_a_dreta%2C_Juli%C3%A1n_Araujo_i_Marc_Casad%C3%B3%2C_jugadors_del_FCBarcelona_durant_la_gira_de_pretemporada_a_EUA._%2805-08-2024%29_%28cropped2%29.jpg/250px-D%27esquerra_a_dreta%2C_Juli%C3%A1n_Araujo_i_Marc_Casad%C3%B3%2C_jugadors_del_FCBarcelona_durant_la_gira_de_pretemporada_a_EUA._%2805-08-2024%29_%28cropped2%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-4",
+          "nombre": "Yaya Bojang",
+          "dorsal": 4,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-5",
+          "nombre": "Sabit Abdulai",
+          "dorsal": 5,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-6",
+          "nombre": "Davy Gui",
+          "dorsal": 6,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/RSC_Anderlecht2016.jpg/250px-RSC_Anderlecht2016.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-7",
+          "nombre": "André Vidigal",
+          "dorsal": 7,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Cidade_Maravilhosa.jpg/250px-Cidade_Maravilhosa.jpg?utm_source=es.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-8",
+          "nombre": "Vivaldo Semedo",
+          "dorsal": 9,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Vivaldo_Semedo_09082025_%283%29.jpg/250px-Vivaldo_Semedo_09082025_%283%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-9",
+          "nombre": "Chiquinho",
+          "dorsal": 10,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Chiquinho%2C_SLB_2023.png/250px-Chiquinho%2C_SLB_2023.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-10",
+          "nombre": "Cédric Nuozzi",
+          "dorsal": 11,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-11",
+          "nombre": "Isaac James",
+          "dorsal": 12,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Isaac_Smith_28.02.20.jpg/250px-Isaac_Smith_28.02.20.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-12",
+          "nombre": "Steven Baseya",
+          "dorsal": 14,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-13",
+          "nombre": "Samy Merheg",
+          "dorsal": 17,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Samy_Merheg_interview%2C_2026_03_%28cropped%29.png/250px-Samy_Merheg_interview%2C_2026_03_%28cropped%29.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-14",
+          "nombre": "Dawda Camara",
+          "dorsal": 19,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Retrato_de_Juan_Pareja%2C_by_Diego_Vel%C3%A1zquez.jpg/250px-Retrato_de_Juan_Pareja%2C_by_Diego_Vel%C3%A1zquez.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-15",
+          "nombre": "Diogo Spencer",
+          "dorsal": 20,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Pele_con_brasil_%28cropped%29.jpg/250px-Pele_con_brasil_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-16",
+          "nombre": "Sergi Gómez",
+          "dorsal": 21,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Sergi_G%C3%B3mez_-_RC_Celta_de_Vigo_-_WMES_01_%28cropped%29.jpg/250px-Sergi_G%C3%B3mez_-_RC_Celta_de_Vigo_-_WMES_01_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-17",
+          "nombre": "Figueiredo",
+          "dorsal": 22,
+          "posicion": "Delantero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/261010_FC_%EC%84%9C%EC%9A%B8_vs_%EC%A0%9C%EC%A3%BC_%28Tobias_Figueiredo%29.jpg/250px-261010_FC_%EC%84%9C%EC%9A%B8_vs_%EC%A0%9C%EC%A3%BC_%28Tobias_Figueiredo%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-18",
+          "nombre": "André Paulo",
+          "dorsal": 23,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Paulo_Andre_2012_%28cropped%29.jpg/250px-Paulo_Andre_2012_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-19",
+          "nombre": "Mofe Jemide",
+          "dorsal": 24,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-20",
+          "nombre": "Ian Luccas",
+          "dorsal": 25,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-21",
+          "nombre": "Matheus França",
+          "dorsal": 26,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Viitorul_Constanta_vs._Flamengo_Rio_de_Janeiro_%28Spiel_um_den_f%C3%BCnften_Platz%29_24_%28Matheus_Fran%C3%A7a%29.jpg/250px-Viitorul_Constanta_vs._Flamengo_Rio_de_Janeiro_%28Spiel_um_den_f%C3%BCnften_Platz%29_24_%28Matheus_Fran%C3%A7a%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-22",
+          "nombre": "Toni Tamarit",
+          "dorsal": 27,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-23",
+          "nombre": "Matheus Mendes",
+          "dorsal": 31,
+          "posicion": "Portero",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Nuno_Mendes_Croatia_v_Portugal_2_July_2026-135_%28cropped%29.jpg/250px-Nuno_Mendes_Croatia_v_Portugal_2_July_2026-135_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-24",
+          "nombre": "Bastien Meupiyou",
+          "dorsal": 33,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        },
+        {
+          "id": "wiki-portugal-25",
+          "nombre": "Rayan Lucas",
+          "dorsal": 35,
+          "posicion": "Centrocampista",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          },
+          "fotoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Malo_Gusto_France_v_Senegal_16_June_2026-399.jpg/250px-Malo_Gusto_France_v_Senegal_16_June_2026-399.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail"
+        },
+        {
+          "id": "wiki-portugal-26",
+          "nombre": "Francisco Chissumba",
+          "dorsal": 55,
+          "posicion": "Defensa",
+          "estadisticas": {
+            "temporada": "2026/27",
+            "partidos": 0,
+            "goles": 0,
+            "asistencias": 0,
+            "minutos": 0,
+            "tarjetasAmarillas": 0,
+            "tarjetasRojas": 0
+          }
+        }
+      ],
+      "id": "lCWGA5RAY8I"
+    },
+    {
+      "nombre": "Italia",
+      "categoria": "seleccion",
+      "ciudad": "Roma",
+      "pais": "Italia",
+      "estadio": "Stadio Olimpico",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "n9sh07Lm54M"
+    },
+    {
+      "nombre": "Inglaterra",
+      "categoria": "seleccion",
+      "ciudad": "Londres",
+      "pais": "Inglaterra",
+      "estadio": "Wembley Stadium",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "rC8-SWStKS0"
+    },
+    {
+      "nombre": "Alemania",
+      "categoria": "seleccion",
+      "ciudad": "Berlín",
+      "pais": "Alemania",
+      "estadio": "Olympiastadion Berlín",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "IkcgSaBFjOs"
+    },
+    {
+      "nombre": "Francia",
+      "categoria": "seleccion",
+      "ciudad": "Saint-Denis",
+      "pais": "Francia",
+      "estadio": "Stade de France",
+      "fechaFuncadion": 1904,
+      "activo": true,
+      "competicionesIds": [],
+      "jugadores": [],
+      "id": "UPBr120gi_A"
+    },
+    {
+      "nombre": "Barcelona",
+      "categoria": "club",
+      "ciudad": "Barcelona",
+      "pais": "Spain",
+      "estadio": "Camp Nou",
+      "fechaFundacion": 1899,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/529.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/19939.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "Npl3B7fDSmk"
+    },
+    {
+      "nombre": "Atletico Madrid",
+      "categoria": "club",
+      "ciudad": "Madrid",
+      "pais": "Spain",
+      "estadio": "Estádio Cívitas Metropolitano",
+      "fechaFundacion": 1903,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/530.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/19217.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "Qr42BdmBxQg"
+    },
+    {
+      "nombre": "Athletic Club",
+      "categoria": "club",
+      "ciudad": "Bilbao",
+      "pais": "Spain",
+      "estadio": "San Mamés Barria",
+      "fechaFundacion": 1898,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/531.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1460.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "r6RDTYbL2R4"
+    },
+    {
+      "nombre": "Valencia",
+      "categoria": "club",
+      "ciudad": "Valencia",
+      "pais": "Spain",
+      "estadio": "Estadio de Mestalla",
+      "fechaFundacion": 1919,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/532.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1497.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "FuRyH4md6u0"
+    },
+    {
+      "nombre": "Las Palmas",
+      "categoria": "club",
+      "ciudad": "Las Palmas de Gran Canaria",
+      "pais": "Spain",
+      "estadio": "Estadio de Gran Canaria",
+      "fechaFundacion": 1949,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/534.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1481.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "NNVd6VxaaAw"
+    },
+    {
+      "nombre": "Sevilla",
+      "categoria": "club",
+      "ciudad": "Sevilla",
+      "pais": "Spain",
+      "estadio": "Estadio Ramón Sánchez Pizjuán",
+      "fechaFundacion": 1890,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/536.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1494.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "APbPjRCGj10"
+    },
+    {
+      "nombre": "Leganes",
+      "categoria": "club",
+      "ciudad": "Leganés",
+      "pais": "Spain",
+      "estadio": "Estadio Municipal de Butarque",
+      "fechaFundacion": 1928,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/537.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1464.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "Qh4Q6phI2YY"
+    },
+    {
+      "nombre": "Celta Vigo",
+      "categoria": "club",
+      "ciudad": "Vigo",
+      "pais": "Spain",
+      "estadio": "Estadio Abanca-Balaídos",
+      "fechaFundacion": 1923,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/538.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/22784.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "CaeQl-fyr9s"
+    },
+    {
+      "nombre": "Espanyol",
+      "categoria": "club",
+      "ciudad": "Cornella de Llobregat",
+      "pais": "Spain",
+      "estadio": "Stage Front Stadium",
+      "fechaFundacion": 1900,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/540.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/20421.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "kzZK1fRyqck"
+    },
+    {
+      "nombre": "Real Madrid",
+      "categoria": "club",
+      "ciudad": "Madrid",
+      "pais": "Spain",
+      "estadio": "Estadio Santiago Bernabéu",
+      "fechaFundacion": 1902,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/541.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1456.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "ayjrOpVWmfw"
+    },
+    {
+      "nombre": "Alaves",
+      "categoria": "club",
+      "ciudad": "Vitoria-Gasteiz",
+      "pais": "Spain",
+      "estadio": "Estadio de Mendizorroza",
+      "fechaFundacion": 1921,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/542.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1470.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "3EbrPDpS_r0"
+    },
+    {
+      "nombre": "Real Betis",
+      "categoria": "club",
+      "ciudad": "Sevilla",
+      "pais": "Spain",
+      "estadio": "Estadio La Cartuja de Sevilla",
+      "fechaFundacion": 1907,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/543.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/22785.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "MuOHjYrsxyY"
+    },
+    {
+      "nombre": "Getafe",
+      "categoria": "club",
+      "ciudad": "Getafe",
+      "pais": "Spain",
+      "estadio": "Estadio Coliseum",
+      "fechaFundacion": 1983,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/546.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/20422.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "-6zJNsJgNB4"
+    },
+    {
+      "nombre": "Girona",
+      "categoria": "club",
+      "ciudad": "Girona",
+      "pais": "Spain",
+      "estadio": "Estadi Municipal de Montilivi",
+      "fechaFundacion": 1930,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/547.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1478.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "w3P9knqUHc0"
+    },
+    {
+      "nombre": "Real Sociedad",
+      "categoria": "club",
+      "ciudad": "Donostia-San Sebastián",
+      "pais": "Spain",
+      "estadio": "Reale Arena",
+      "fechaFundacion": 1909,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/548.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1491.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "joxuyhgHFx0"
+    },
+    {
+      "nombre": "Valladolid",
+      "categoria": "club",
+      "ciudad": "Valladolid",
+      "pais": "Spain",
+      "estadio": "Estadio Municipal José Zorrilla",
+      "fechaFundacion": 1928,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/720.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1492.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "Pwx648A1Ucs"
+    },
+    {
+      "nombre": "Osasuna",
+      "categoria": "club",
+      "ciudad": "Iruñea",
+      "pais": "Spain",
+      "estadio": "Estadio El Sadar",
+      "fechaFundacion": 1920,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/727.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1486.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "rxtnhnhBtjg"
+    },
+    {
+      "nombre": "Rayo Vallecano",
+      "categoria": "club",
+      "ciudad": "Madrid",
+      "pais": "Spain",
+      "estadio": "Estadio de Vallecas",
+      "fechaFundacion": 1924,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/728.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/1488.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "g9_SsPOISVw"
+    },
+    {
+      "nombre": "Mallorca",
+      "categoria": "club",
+      "ciudad": "Palma de Mallorca",
+      "pais": "Spain",
+      "estadio": "Estadi Mallorca Son Moix",
+      "fechaFundacion": 1916,
+      "activo": true,
+      "escudoUrl": "https://media.api-sports.io/football/teams/798.png",
+      "estadioUrl": "https://media.api-sports.io/football/venues/19940.png",
+      "competicionId": "2",
+      "competicionesIds": ["2"],
+      "jugadores": [],
+      "id": "bDFYbZ0PX9Q"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

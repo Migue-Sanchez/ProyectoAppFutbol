@@ -35,7 +35,7 @@ interface CompeticionCentroProps {
   ) => Promise<void>;
 }
 
-export function CompeticionCentro({
+export function CentroDatos({
   competicion,
   equipos,
   pestanaInicial = "calendario",
@@ -85,7 +85,7 @@ export function CompeticionCentro({
   );
 
   const clasificacion = useMemo(
-    () => calcularClasificacionLiga(competicion, clubesCompeticion, partidos),
+    () => (competicion.clasificacionImportada?.length ? competicion.clasificacionImportada : undefined) ?? calcularClasificacionLiga(competicion, clubesCompeticion, partidos),
     [competicion, clubesCompeticion, partidos],
   );
 
@@ -335,7 +335,7 @@ export function CompeticionCentro({
             </thead>
             <tbody className="divide-y divide-[#F0ECE2]">
               {clasificacion.map((fila) => (
-                <tr key={fila.club.toLowerCase()}>
+                <tr key={`${fila.grupo ?? ""}-${fila.club.toLowerCase()}`}>
                   <td className="py-2.5 px-3 font-bold tabular-nums">
                     {fila.posicion}
                   </td>
@@ -349,7 +349,7 @@ export function CompeticionCentro({
                         claseImagen="w-6 h-6 shrink-0"
                       />
                       <span className="font-semibold truncate">
-                        {fila.club}
+                        {fila.club}{fila.grupo ? ` (${fila.grupo})` : ""}
                       </span>
                     </div>
                   </td>

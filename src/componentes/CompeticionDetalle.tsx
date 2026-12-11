@@ -1,3 +1,4 @@
+import { idLiga, obtenerEquiposDeCompeticionApiSports } from "../services/apiSportService";
 import { useEffect, useMemo, useState } from "react";
 import type {
   ClubCompeticionApi,
@@ -11,6 +12,7 @@ import {
   esCompeticionDeSelecciones,
   obtenerClubesDeCompeticion,
 } from "../utils/competicionStats";
+import { GestionTemporadas } from "./GestionTemporadas";
 import { Boton } from "./Boton";
 import { EscudoClub } from "./EscudoClub";
 import { LogoCompeticion } from "./LogoCompeticion";
@@ -40,6 +42,7 @@ interface CompeticionDetalleProps {
     competicion: Competicion,
     pestana?: PestanaCompeticion,
   ) => void;
+  onDatosActualizados?: () => Promise<void>;
   onSeleccionarEquipo?: (equipo: Equipo) => void;
   onEditarClick: (competicion: Competicion) => void;
   onCerrar: () => void;
@@ -52,6 +55,7 @@ export function CompeticionDetalle({
   onSincronizarClubesCompeticion,
   onAbrirCentroCompeticion,
   onSeleccionarEquipo,
+  onDatosActualizados,
   onEditarClick,
   onCerrar,
 }: CompeticionDetalleProps) {
@@ -63,6 +67,7 @@ export function CompeticionDetalle({
   const [textoFijarLote, setTextoFijarLote] = useState(() =>
     (competicion.equiposParticipantes ?? []).join(", "),
   );
+  const [anioApi, setAnioApi] = useState(2024);
   const [cargandoApi, setCargandoApi] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -94,10 +99,8 @@ export function CompeticionDetalle({
     setCargandoApi(true);
     setMensaje(null);
     try {
-      const encontrados = await obtenerClubesCompeticionApi(
-        competicion.nombre,
-        competicion.pais,
-      );
+      const liga = idLiga(competicion);
+      const encontrados = liga ? (await obtenerEquiposDeCompeticionApiSports(liga, anioApi)).equipos : await obtenerClubesCompeticionApi(competicion.nombre, competicion.pais);
       if (encontrados.length === 0) {
         setMensaje(
           `No se encontraron ${etiquetaPlural} automáticamente en la API gratuita para esta competición. Puedes fijarlas manualmente.`,
@@ -280,7 +283,6 @@ export function CompeticionDetalle({
           <Boton
             variante="primary"
             onClick={() => {
-              onCerrar();
               onAbrirCentroCompeticion(competicion, "calendario");
             }}
           >
@@ -297,6 +299,9 @@ export function CompeticionDetalle({
           </Boton>
         </div>
       </div>
+
+      <label className="block">Año de consulta API <input type="number" className="border rounded p-2" value={anioApi} onChange={e => setAnioApi(Number(e.target.value))}/></label>
+      <GestionTemporadas key={String(competicion.id)} competicion={competicion} equipos={equipos} onDatosActualizados={onDatosActualizados} onSeleccionarEquipo={onSeleccionarEquipo ? (equipo) => { onSeleccionarEquipo(equipo); } : undefined} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="p-3.5 rounded-xl bg-[#FAF8F3] border border-[#E2DDD2]">
@@ -419,7 +424,6 @@ export function CompeticionDetalle({
                   type="button"
                   onClick={() => {
                     if (onSeleccionarEquipo) {
-                      onCerrar();
                       onSeleccionarEquipo(eq);
                     }
                   }}

@@ -20,11 +20,12 @@ export function EscudoClub({
     setErrorImg(false);
     let cancelado = false;
 
-    obtenerMediaClubApi(nombre, undefined, escudoUrlManual).then((info) => {
+    if (escudoUrlManual?.trim()) { setUrlResuelta(escudoUrlManual); return; }
+    obtenerMediaClubApi(nombre).then((info) => {
       if (!cancelado) {
         setUrlResuelta(info.escudoUrl);
       }
-    });
+    }).catch(() => { if (!cancelado) setUrlResuelta(null); });
 
     return () => {
       cancelado = true;
@@ -32,13 +33,14 @@ export function EscudoClub({
   }, [nombre, escudoUrlManual]);
 
   if (!urlResuelta || errorImg) {
-    return <EscudoIniciales nombre={nombre} escudoUrl={escudoUrlManual} />;
+    return <EscudoIniciales nombre={nombre} claseImagen={claseImagen} />;
   }
 
   return (
     <img
       src={urlResuelta}
       alt={`Escudo de ${nombre}`}
+      referrerPolicy="no-referrer"
       onError={() => setErrorImg(true)}
       className={`${claseImagen} rounded-xl object-contain bg-white p-1 border border-[#E2DDD2] shrink-0`}
     />

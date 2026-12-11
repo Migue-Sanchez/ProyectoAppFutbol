@@ -230,7 +230,7 @@ export function EstadioImagen({
         nombreEstadio,
       );
       if (!cancelado) {
-        cacheEstadios.set(clave, encontrada);
+        if (encontrada) cacheEstadios.set(clave, encontrada);
         setUrlImagen(encontrada);
       }
     }
@@ -254,7 +254,7 @@ export function EstadioImagen({
           alt={nombreEstadio}
           loading="lazy"
           referrerPolicy="no-referrer"
-          onError={() => setErrorCarga(true)}
+          onError={() => { cacheEstadios.delete(clave); setErrorCarga(true); }}
           className="w-full h-full object-cover"
         />
       ) : (

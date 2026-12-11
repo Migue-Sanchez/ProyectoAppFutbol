@@ -26,6 +26,58 @@ export type AmbitoCompeticion = "clubes" | "selecciones";
 
 export type CategoriaEquipo = "club" | "seleccion";
 
+/** Regiones geográficas ampliables para competiciones de clubes. */
+export type RegionFutbol =
+  | "Europa"
+  | "Sudamerica"
+  | "Norteamerica"
+  | "Centroamerica"
+  | "Asia"
+  | "Africa"
+  | "Oceania"
+  | "Mundial";
+
+export type ConfederacionFutbol =
+  | "UEFA"
+  | "CONMEBOL"
+  | "CONCACAF"
+  | "AFC"
+  | "CAF"
+  | "OFC"
+  | "FIFA";
+
+/** Identifica si un dato procede de una edición manual o de un proveedor externo. */
+export type OrigenDato = "manual" | "api";
+
+export interface Temporada {
+  id: IdEntidad;
+  competicionId: IdEntidad;
+  nombre: string; // Ej.: 2026/27 o 2026
+  anioInicio: number;
+  anioFin?: number;
+  activa: boolean;
+  proveedorId?: string | number;
+  origen: OrigenDato;
+  clasificacionImportada?: FilaClasificacionEquipo[];
+  calendario?: PartidoCalendario[];
+  eliminatorias?: EliminatoriaCuadro[];
+  estadisticasJugadores?: RegistroEstadisticaTemporada[];
+}
+
+/** Relación entre un equipo y una edición concreta de una competición. */
+export interface TemporadaParticipante {
+  id: IdEntidad;
+  temporadaId: IdEntidad;
+  equipoId: IdEntidad;
+  /** Identificador del equipo en el proveedor, si existe. */
+  proveedorId?: string | number;
+  origen: OrigenDato;
+}
+
+export type NuevaTemporada = Omit<Temporada, "id">;
+export type NuevoTemporadaParticipante = Omit<TemporadaParticipante, "id">;
+
+
 export const TIPOS_COMPETICION: TipoCompeticion[] = [
   "liga",
   "copa",
@@ -47,9 +99,12 @@ export const ETIQUETAS_TIPO: Record<TipoCompeticion, string> = {
 };
 
 export interface EstadisticasJugador {
+  /** Temporada a la que corresponden estas estadísticas, por ejemplo 2026/27. */
+  temporada?: string;
   partidos?: number;
   goles?: number;
   asistencias?: number;
+  minutos?: number;
   golesEncajados?: number;
   tarjetasAmarillas?: number;
   tarjetasRojas?: number;
@@ -92,7 +147,12 @@ export interface Competicion {
   id: IdEntidad;
   nombre: string;
   pais: string;
-  confederacion?: string;
+  confederacion?: ConfederacionFutbol | string;
+  /** Solo para competiciones de clubes; no sustituye a la confederación. */
+  region?: RegionFutbol;
+  /** Identificador externo para sincronizar sin duplicar registros. */
+  proveedorId?: string | number;
+  origen?: OrigenDato;
   anioFundacion: number;
   numeroEquipos?: number;
   tipo: TipoCompeticion;
@@ -104,6 +164,7 @@ export interface Competicion {
   notas?: string;
   caracteristicas?: string[];
   equiposParticipantes?: string[];
+  clasificacionImportada?: FilaClasificacionEquipo[];
   calendario?: PartidoCalendario[];
   eliminatorias?: EliminatoriaCuadro[];
 }
@@ -117,18 +178,28 @@ export interface Equipo {
   ciudad: string;
   pais: string;
   estadio: string;
-  fechaFuncadion: number;
+  fechaFundacion?: number;
+  fechaFuncadion?: number;
   activo: boolean;
   escudoUrl?: string;
   estadioUrl?: string;
   competicionId?: IdEntidad;
   competicionesIds?: IdEntidad[];
+  proveedorId?: string | number;
+  origen?: OrigenDato;
   jugadores?: Jugador[];
 }
 
 export type NuevoEquipo = Omit<Equipo, "id">;
 
+/** Información del estadio recuperada por el servicio de recursos visuales. */
+export interface InfoEstadioApi {
+  nombreEstadio: string;
+  estadioUrl: string | null;
+}
+
 export interface ClubCompeticionApi {
+  proveedorId?: IdEntidad;
   nombre: string;
   pais?: string;
   ciudad?: string;
@@ -141,6 +212,7 @@ export interface ClubCompeticionApi {
 
 export interface FilaClasificacionEquipo {
   posicion: number;
+  grupo?: string;
   club: string;
   pj: number;
   pg: number;
@@ -179,4 +251,9 @@ export interface FilaTarjetasCompeticion {
   ta: number;
   tr: number;
   totalTarjetas: number;
+}
+
+export interface RegistroEstadisticaTemporada {
+  equipoId: IdEntidad;
+  jugador: Jugador;
 }

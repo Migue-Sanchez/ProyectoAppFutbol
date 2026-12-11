@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { TarjetaRegion } from "../componentes/TarjetaRegion";
+import { useEffect, useMemo, useState } from "react";
 import type {
   AmbitoCompeticion,
   CategoriaEquipo,
@@ -23,7 +24,6 @@ import {
   LIMITE_DIARIO_APISPORTS,
   leerPeticionesHoy,
   obtenerEquiposDeCompeticionApiSports,
-  obtenerSeasonApiSports,
   probarCompeticionApiSports,
   tieneApiKeyConfigurada,
 } from "../services/apiSportService";
@@ -32,15 +32,12 @@ import {
   CompeticionDetalle,
   type PestanaCompeticion,
 } from "../componentes/CompeticionDetalle";
-import { CompeticionCentro } from "../componentes/CompeticionCentro";
-import { EquipoCard } from "../componentes/EquipoCard";
+import { CentroTemporadas as CompeticionCentro } from "../componentes/CentroTemporadas";
+
 import { EquipoDetalle } from "../componentes/EquipoDetalle";
 import { LogoCompeticion } from "../componentes/LogoCompeticion";
 import { BanderaPais } from "../componentes/Visuales";
-
-const API_BASE_URL =
-  (import.meta.env.VITE_API_URL as string | undefined)?.trim() ||
-  "http://localhost:3000";
+import { useDatosFutbol } from "../hooks/useDatosFutbol";
 
 interface ModalProps {
   abierto: boolean;
@@ -53,11 +50,12 @@ function Modal({ abierto, titulo, onCerrar, children }: ModalProps) {
   useEffect(() => {
     if (!abierto) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onCerrar();
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (e.key === "Escape" && dialogs[dialogs.length - 1]?.getAttribute("aria-label") === titulo) onCerrar();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [abierto, onCerrar]);
+  }, [abierto, onCerrar, titulo]);
 
   if (!abierto) return null;
 
@@ -420,7 +418,7 @@ function FormularioEquipo({
     return "";
   });
   const [fechaFuncadion, setFechaFuncadion] = useState(
-    String(inicial?.fechaFundacion ?? (esSeleccion ? 1904 : 1900)),
+    String(inicial?.fechaFundacion ?? inicial?.fechaFuncadion ?? (esSeleccion ? 1904 : 1900)),
   );
   const [activo, setActivo] = useState<boolean>(inicial?.activo ?? true);
   const [escudoUrl, setEscudoUrl] = useState(inicial?.escudoUrl ?? "");
@@ -539,9 +537,7 @@ function FormularioEquipo({
             type="text"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            placeholder={
-              esSeleccion ? "Ej. Inglaterra / España" : "Ej. Real Madrid CF"
-            }
+            placeholder={esSeleccion ? "Nombre de la selección" : "Nombre del club"}
             className="w-full min-h-[42px] px-3 rounded-xl border border-[#C7C1B5] bg-white text-sm"
           />
         </div>
@@ -697,19 +693,19 @@ function FormularioEquipo({
 }
 
 export function App() {
-  const [seccionActiva, setSeccionActiva] = useState<
-    "competiciones" | "clubes" | "selecciones"
-  >("competiciones");
-  const [competiciones, setCompeticiones] = useState<Competicion[]>([]);
-  const [equipos, setEquipos] = useState<Equipo[]>([]);
-  const [cargando, setCargando] = useState(true);
-  const [errorGlobal, setErrorGlobal] = useState<string | null>(null);
+  const [seccionActiva, setSeccionActiva] = useState<"inicio" | "clubes" | "selecciones">("inicio");
+  const [region, setRegion] = useState("");
+  const {
+    competiciones, equipos, cargando, errorGlobal, cargarDatos,
+    crearCompeticion, guardarCompeticion, eliminarCompeticion,
+    crearEquipo, guardarEquipo,
+  } = useDatosFutbol();
 
   // Estado del panel de prueba de API-Sports
   const [apiSportsIdSeleccionado, setApiSportsIdSeleccionado] =
     useState<number>(CATALOGO_COMPETICIONES_APISPORTS[0]?.apiId ?? 140);
   const [temporadaPrueba, setTemporadaPrueba] = useState<number>(() =>
-    obtenerSeasonApiSports(),
+    2024,
   );
   const [sincronizandoApiSports, setSincronizandoApiSports] = useState(false);
   const [mensajeApiSports, setMensajeApiSports] = useState<string | null>(null);
@@ -718,9 +714,6 @@ export function App() {
   );
 
   const [busqueda, setBusqueda] = useState("");
-  const [filtroCompeticionClub, setFiltroCompeticionClub] =
-    useState<string>("todas");
-
   const [competicionDetalle, setCompeticionDetalle] =
     useState<Competicion | null>(null);
   const [competicionCentro, setCompeticionCentro] = useState<{
@@ -735,39 +728,6 @@ export function App() {
   const [equipoEditando, setEquipoEditando] = useState<
     Equipo | null | "nuevo_club" | "nueva_seleccion"
   >(null);
-
-  const cargarDatos = useCallback(async () => {
-    setCargando(true);
-    setErrorGlobal(null);
-    try {
-      const [resComp, resEq] = await Promise.all([
-        fetch(`${API_BASE_URL}/competiciones`),
-        fetch(`${API_BASE_URL}/equipos`),
-      ]);
-      if (!resComp.ok || !resEq.ok) {
-        throw new Error(
-          `No se pudo conectar con la API (${API_BASE_URL}). Comprueba que json-server esté ejecutándose.`,
-        );
-      }
-      const [dataComp, dataEq] = (await Promise.all([
-        resComp.json(),
-        resEq.json(),
-      ])) as [Competicion[], Equipo[]];
-
-      setCompeticiones(Array.isArray(dataComp) ? dataComp : []);
-      setEquipos(Array.isArray(dataEq) ? dataEq : []);
-    } catch (err) {
-      setErrorGlobal(
-        err instanceof Error ? err.message : "Error cargando datos iniciales.",
-      );
-    } finally {
-      setCargando(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void cargarDatos();
-  }, [cargarDatos]);
 
   useEffect(() => {
     if (!equipoDetalle) return;
@@ -799,119 +759,34 @@ export function App() {
         prev ? { ...prev, competicion: actualizada } : null,
       );
     }
-  }, [competiciones, competicionCentro]);
-
-  const totalClubes = useMemo(
-    () => equipos.filter((e) => obtenerCategoriaEquipo(e) === "club").length,
-    [equipos],
-  );
-
-  const totalSelecciones = useMemo(
-    () =>
-      equipos.filter((e) => obtenerCategoriaEquipo(e) === "seleccion").length,
-    [equipos],
-  );
+  }, [competiciones, competicionCentro?.competicion.id]);
 
   async function handleCrearCompeticion(datos: NuevaCompeticion) {
-    const res = await fetch(`${API_BASE_URL}/competiciones`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos),
-    });
-    if (!res.ok) throw new Error("Error al crear la competición.");
-    const creada = (await res.json()) as Competicion;
-    setCompeticiones((prev) => [...prev, creada]);
+    const creada = await crearCompeticion(datos);
     setCompeticionEditando(null);
     return creada;
   }
 
-  async function handleGuardarCompeticion(
-    id: Competicion["id"],
-    datos: NuevaCompeticion,
-  ) {
-    const res = await fetch(`${API_BASE_URL}/competiciones/${String(id)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos),
-    });
-    if (!res.ok) throw new Error("Error al actualizar la competición.");
-    const actualizada = (await res.json()) as Competicion;
-    setCompeticiones((prev) =>
-      prev.map((c) => (String(c.id) === String(id) ? actualizada : c)),
-    );
-    if (
-      competicionEditando &&
-      competicionEditando !== "nueva" &&
-      String(competicionEditando.id) === String(id)
-    ) {
+  async function handleGuardarCompeticion(id: Competicion["id"], datos: NuevaCompeticion) {
+    const actualizada = await guardarCompeticion(id, datos);
+    if (competicionEditando && competicionEditando !== "nueva" && String(competicionEditando.id) === String(id)) {
       setCompeticionEditando(null);
     }
     return actualizada;
   }
 
   async function handleEliminarCompeticion(comp: Competicion) {
-    const res = await fetch(
-      `${API_BASE_URL}/competiciones/${String(comp.id)}`,
-      { method: "DELETE" },
-    );
-    if (!res.ok) return;
-    setCompeticiones((prev) =>
-      prev.filter((c) => String(c.id) !== String(comp.id)),
-    );
-    if (
-      competicionDetalle &&
-      String(competicionDetalle.id) === String(comp.id)
-    ) {
-      setCompeticionDetalle(null);
-    }
-    if (
-      competicionCentro &&
-      String(competicionCentro.competicion.id) === String(comp.id)
-    ) {
-      setCompeticionCentro(null);
-    }
+    try { await eliminarCompeticion(comp); } catch { return; }
+    if (competicionDetalle && String(competicionDetalle.id) === String(comp.id)) setCompeticionDetalle(null);
+    if (competicionCentro && String(competicionCentro.competicion.id) === String(comp.id)) setCompeticionCentro(null);
   }
 
   async function handleCrearEquipo(datos: NuevoEquipo): Promise<Equipo> {
-    const res = await fetch(`${API_BASE_URL}/equipos`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos),
-    });
-    if (!res.ok) throw new Error("Error al crear el equipo.");
-    const creado = (await res.json()) as Equipo;
-    setEquipos((prev) => [...prev, creado]);
-    return creado;
+    return crearEquipo(datos);
   }
 
-  async function handleGuardarEquipo(
-    id: Equipo["id"],
-    datos: NuevoEquipo,
-  ): Promise<Equipo> {
-    const res = await fetch(`${API_BASE_URL}/equipos/${String(id)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(datos),
-    });
-    if (!res.ok) throw new Error("Error al actualizar el equipo.");
-    const actualizado = (await res.json()) as Equipo;
-    setEquipos((prev) =>
-      prev.map((e) => (String(e.id) === String(id) ? actualizado : e)),
-    );
-    return actualizado;
-  }
-
-  async function handleEliminarEquipo(equipo: Equipo) {
-    const res = await fetch(`${API_BASE_URL}/equipos/${String(equipo.id)}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) return;
-    setEquipos((prev) =>
-      prev.filter((e) => String(e.id) !== String(equipo.id)),
-    );
-    if (equipoDetalle && String(equipoDetalle.id) === String(equipo.id)) {
-      setEquipoDetalle(null);
-    }
+  async function handleGuardarEquipo(id: Equipo["id"], datos: NuevoEquipo): Promise<Equipo> {
+    return guardarEquipo(id, datos);
   }
 
   function limpiarCacheImagenesViejas() {
@@ -971,6 +846,7 @@ export function App() {
         const { id: _id, ...resto } = existenteComp;
         compGuardada = await handleGuardarCompeticion(existenteComp.id, {
           ...resto,
+          proveedorId: entrada.apiId,
           logoUrl: resLeague.competicion.logoUrl || existenteComp.logoUrl,
           confederacion:
             existenteComp.confederacion || resLeague.competicion.confederacion,
@@ -1092,6 +968,7 @@ export function App() {
         const actualizado = await handleGuardarEquipo(existente.id, {
           ...resto,
           categoria: catBuscada,
+          proveedorId: cand.proveedorId ?? existente.proveedorId,
           competicionId: existente.competicionId ?? compId,
           competicionesIds: Array.from(idsActuales),
           escudoUrl: sobrescribirMediaApiSports
@@ -1115,6 +992,7 @@ export function App() {
         const creado = await handleCrearEquipo({
           nombre: cand.nombre.trim(),
           categoria: categoriaObjetivo,
+          proveedorId: cand.proveedorId,
           ciudad:
             cand.ciudad?.trim() ||
             estadioNacional?.ciudad ||
@@ -1140,49 +1018,14 @@ export function App() {
     }
   }
 
-  const competicionesFiltradas = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    if (!q) return competiciones;
-    return competiciones.filter(
-      (c) =>
-        c.nombre.toLowerCase().includes(q) ||
-        c.pais.toLowerCase().includes(q) ||
-        (c.confederacion ?? "").toLowerCase().includes(q),
-    );
-  }, [competiciones, busqueda]);
-
-  const equiposFiltrados = useMemo(() => {
-    const categoriaObjetivo: CategoriaEquipo =
-      seccionActiva === "selecciones" ? "seleccion" : "club";
-    const q = busqueda.trim().toLowerCase();
-
-    return equipos.filter((eq) => {
-      if (obtenerCategoriaEquipo(eq) !== categoriaObjetivo) return false;
-
-      if (filtroCompeticionClub !== "todas") {
-        const ids = (
-          eq.competicionesIds ??
-          (eq.competicionId !== undefined ? [eq.competicionId] : [])
-        ).map(String);
-        if (!ids.includes(filtroCompeticionClub)) return false;
-      }
-
-      if (!q) return true;
-      return (
-        eq.nombre.toLowerCase().includes(q) ||
-        eq.ciudad.toLowerCase().includes(q) ||
-        eq.pais.toLowerCase().includes(q) ||
-        eq.estadio.toLowerCase().includes(q)
-      );
-    });
-  }, [equipos, seccionActiva, busqueda, filtroCompeticionClub]);
-
-  const competicionesParaFiltro = useMemo(() => {
-    if (seccionActiva === "selecciones") {
-      return competiciones.filter((c) => esCompeticionDeSelecciones(c));
-    }
-    return competiciones.filter((c) => !esCompeticionDeSelecciones(c));
-  }, [competiciones, seccionActiva]);
+  function grupo(c: Competicion) {
+    const conf = c.confederacion || (c.pais === "FIFA" || c.pais === "Mundial" ? "FIFA" : "UEFA");
+    if (esCompeticionDeSelecciones(c)) return conf;
+    return c.region || ({ UEFA: "Europa", CONMEBOL: "Sudamerica", CONCACAF: "Norteamerica", AFC: "Asia", CAF: "Africa", OFC: "Oceania", FIFA: "Mundial" } as Record<string,string>)[conf] || "Sin clasificar";
+  }
+  const gruposBase = seccionActiva === "selecciones" ? ["FIFA","UEFA","CONMEBOL","CONCACAF","AFC","CAF","OFC"] : ["Europa","Sudamerica","Norteamerica","Centroamerica","Asia","Africa","Oceania","Mundial","Sin clasificar"];
+  const grupos = [...new Set([...gruposBase, ...competiciones.filter(c => obtenerAmbitoCompeticion(c) === seccionActiva).map(grupo)])];
+  const competicionesFiltradas = competiciones.filter(c => obtenerAmbitoCompeticion(c) === seccionActiva && grupo(c) === region && `${c.nombre} ${c.pais}`.toLowerCase().includes(busqueda.toLowerCase()));
 
   function contarClubesEnCompeticion(comp: Competicion): number {
     const vinculados = obtenerClubesDeCompeticion(comp, equipos);
@@ -1211,80 +1054,16 @@ export function App() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl bg-[#0D2921] p-1 border border-white/15">
-              <button
-                type="button"
-                onClick={() => {
-                  setSeccionActiva("competiciones");
-                  setFiltroCompeticionClub("todas");
-                }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                  seccionActiva === "competiciones"
-                    ? "bg-[#FAF8F3] text-[#143D32]"
-                    : "text-white/85 hover:text-white"
-                }`}
-              >
-                Competiciones ({competiciones.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSeccionActiva("clubes");
-                  setFiltroCompeticionClub("todas");
-                }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                  seccionActiva === "clubes"
-                    ? "bg-[#FAF8F3] text-[#143D32]"
-                    : "text-white/85 hover:text-white"
-                }`}
-              >
-                Clubes ({totalClubes})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSeccionActiva("selecciones");
-                  setFiltroCompeticionClub("todas");
-                }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                  seccionActiva === "selecciones"
-                    ? "bg-[#FAF8F3] text-[#143D32]"
-                    : "text-white/85 hover:text-white"
-                }`}
-              >
-                Selecciones ({totalSelecciones})
-              </button>
-            </div>
-
-            {seccionActiva === "competiciones" && (
-              <Boton
-                variante="primary"
-                onClick={() => setCompeticionEditando("nueva")}
-              >
-                + Nueva competición
-              </Boton>
-            )}
-            {seccionActiva === "clubes" && (
-              <Boton
-                variante="primary"
-                onClick={() => setEquipoEditando("nuevo_club")}
-              >
-                + Nuevo club
-              </Boton>
-            )}
-            {seccionActiva === "selecciones" && (
-              <Boton
-                variante="primary"
-                onClick={() => setEquipoEditando("nueva_seleccion")}
-              >
-                + Nueva selección
-              </Boton>
-            )}
+            <Boton variante="secondary" onClick={() => {setSeccionActiva("inicio"); setRegion(""); setBusqueda("");}}>Inicio</Boton>
+            {region && <Boton variante="secondary" onClick={() => setRegion("")}>Volver a regiones</Boton>}
+            {region && <Boton variante="primary" onClick={() => setCompeticionEditando("nueva")}>+ Nueva competición</Boton>}
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {seccionActiva === "inicio" ? <div className="grid sm:grid-cols-2 gap-6">{(["clubes","selecciones"] as const).map(tipo => <TarjetaRegion key={tipo} nombre={tipo === "clubes" ? "Clubes" : "Selecciones"} onClick={() => {setSeccionActiva(tipo);setRegion("");}}/>)}</div> : !region ? <div className="grid sm:grid-cols-3 gap-4">{grupos.map(g => <TarjetaRegion key={g} nombre={g} onClick={() => setRegion(g)}/>)}</div> : <>
+        <h2 className="text-xl font-bold">{seccionActiva} / {region}</h2>
         {/* Panel de pruebas controlado para API-Sports (cuida las 100 peticiones/día) */}
         <section className="bg-white p-4 rounded-2xl border border-[#E2DDD2] shadow-2xs space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1298,7 +1077,7 @@ export function App() {
                 </span>
                 {!tieneApiKeyConfigurada() && (
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#882938]/15 text-[#882938]">
-                    Sin VITE_APISPORTS_KEY (reinicia npm run dev)
+                    Configura APISPORTS_KEY en el servidor
                   </span>
                 )}
               </div>
@@ -1366,35 +1145,10 @@ export function App() {
             type="search"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
-            placeholder={
-              seccionActiva === "competiciones"
-                ? "Buscar competición por nombre, país o confederación..."
-                : seccionActiva === "selecciones"
-                  ? "Buscar selección por país o estadio emblemático..."
-                  : "Buscar club por nombre, ciudad, país o estadio..."
-            }
+            placeholder="Buscar competición..."
             className="flex-1 min-h-[42px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-sm"
           />
 
-          {(seccionActiva === "clubes" || seccionActiva === "selecciones") &&
-            competicionesParaFiltro.length > 0 && (
-              <select
-                value={filtroCompeticionClub}
-                onChange={(e) => setFiltroCompeticionClub(e.target.value)}
-                className="min-h-[42px] px-3.5 rounded-xl border border-[#C7C1B5] bg-[#FAF8F3] text-sm font-medium"
-              >
-                <option value="todas">
-                  {seccionActiva === "selecciones"
-                    ? "Todos los torneos de selecciones"
-                    : "Todas las competiciones de clubes"}
-                </option>
-                {competicionesParaFiltro.map((c) => (
-                  <option key={String(c.id)} value={String(c.id)}>
-                    {c.nombre}
-                  </option>
-                ))}
-              </select>
-            )}
         </div>
 
         {errorGlobal && (
@@ -1410,7 +1164,7 @@ export function App() {
           <div className="p-12 text-center text-sm text-[#5A6577] bg-white rounded-2xl border border-[#E2DDD2]">
             Cargando datos...
           </div>
-        ) : seccionActiva === "competiciones" ? (
+        ) : (
           competicionesFiltradas.length > 0 ? (
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {competicionesFiltradas.map((comp) => {
@@ -1575,26 +1329,8 @@ export function App() {
               No hay competiciones que coincidan con el filtro.
             </div>
           )
-        ) : equiposFiltrados.length > 0 ? (
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {equiposFiltrados.map((equipo) => (
-              <EquipoCard
-                key={String(equipo.id)}
-                equipo={equipo}
-                competiciones={competiciones}
-                onVerDetalle={(eq) => setEquipoDetalle(eq)}
-                onEditar={(eq) => setEquipoEditando(eq)}
-                onEliminar={(eq) => void handleEliminarEquipo(eq)}
-              />
-            ))}
-          </section>
-        ) : (
-          <div className="p-10 text-center bg-white rounded-2xl border border-dashed border-[#C7C1B5] text-sm text-[#5A6577]">
-            {seccionActiva === "selecciones"
-              ? "No hay selecciones nacionales que coincidan con el filtro."
-              : "No hay clubes que coincidan con el filtro."}
-          </div>
         )}
+        </>}
       </main>
 
       <Modal
@@ -1613,6 +1349,7 @@ export function App() {
             onAbrirCentroCompeticion={(comp, pestana = "calendario") =>
               setCompeticionCentro({ competicion: comp, pestana })
             }
+            onDatosActualizados={cargarDatos}
             onSeleccionarEquipo={(eq) => setEquipoDetalle(eq)}
             onEditarClick={(c) => setCompeticionEditando(c)}
             onCerrar={() => setCompeticionDetalle(null)}
@@ -1657,7 +1394,7 @@ export function App() {
             }
             onGuardar={async (datos) => {
               if (competicionEditando === "nueva") {
-                await handleCrearCompeticion(datos);
+                await handleCrearCompeticion({...datos, ambito: seccionActiva === "selecciones" ? "selecciones" : "clubes", ...(seccionActiva === "selecciones" ? {confederacion: region} : {region: region as Competicion["region"]})});
               } else {
                 await handleGuardarCompeticion(competicionEditando.id, datos);
               }

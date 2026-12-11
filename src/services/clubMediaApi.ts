@@ -183,7 +183,7 @@ export async function obtenerUrlEscudoApi(
     return cacheEscudos.get(clave) ?? null;
   }
 
-  const storageKey = `escudo_api_v7_${clave}`;
+  const storageKey = `escudo_api_v8_${clave}`;
   const guardado = localStorage.getItem(storageKey);
   if (guardado !== null) {
     const valor = guardado === "" ? null : guardado;
@@ -213,7 +213,7 @@ export async function obtenerUrlEscudoApi(
 
       const badge = equipoFutbol?.strBadge ?? null;
       cacheEscudos.set(clave, badge);
-      localStorage.setItem(storageKey, badge ?? "");
+      if (badge) localStorage.setItem(storageKey, badge);
       return badge;
     } catch {
       return null;
@@ -468,7 +468,7 @@ export async function obtenerMediaClubApi(
     return cacheMediaClub.get(clave)!;
   }
 
-  const storageKey = `club_media_v7_${clave}`;
+  const storageKey = `club_media_v8_${clave}`;
   const guardado = localStorage.getItem(storageKey);
   if (guardado) {
     try {
@@ -535,7 +535,7 @@ export async function obtenerEstadioApi(
   );
   return {
     nombreEstadio: media.nombreEstadio,
-    imagenUrl: media.estadioUrl,
+    estadioUrl: media.estadioUrl,
   };
 }
 
@@ -910,11 +910,9 @@ async function obtenerEstadisticasTemporadaEnCurso(
   const endpoint = (
     import.meta.env.VITE_SEASON_STATS_URL as string | undefined
   )?.trim();
-  const apiKey = (
-    import.meta.env.VITE_SEASON_STATS_API_KEY as string | undefined
-  )?.trim();
 
-  if (!endpoint || !apiKey) {
+
+  if (!endpoint) {
     return jugadores.map((j) => ({
       ...j,
       estadisticas: {
@@ -931,11 +929,7 @@ async function obtenerEstadisticasTemporadaEnCurso(
       nombreEquipo,
     )}&season=${encodeURIComponent(anioTemporadaInicio)}`;
 
-    const res = await fetch(url, {
-      headers: {
-        "x-apisports-key": apiKey,
-      },
-    });
+    const res = await fetch(url);
     if (!res.ok) {
       return jugadores;
     }
@@ -1130,11 +1124,9 @@ async function obtenerLogoCompeticionDesdeApiPago(
   const baseUrl = (
     import.meta.env.VITE_SPORTS_API_URL as string | undefined
   )?.trim();
-  const apiKey = (
-    import.meta.env.VITE_SEASON_STATS_API_KEY as string | undefined
-  )?.trim();
 
-  if (!baseUrl || !apiKey) return null;
+
+  
 
   try {
     const params = new URLSearchParams({ search: nombreCompeticion.trim() });
@@ -1142,10 +1134,7 @@ async function obtenerLogoCompeticionDesdeApiPago(
       params.set("country", paisCompeticion.trim());
     }
     const res = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/leagues?${params.toString()}`,
-      {
-        headers: { "x-apisports-key": apiKey },
-      },
+      `${(baseUrl || "/api/football").replace(/\/$/, "")}/leagues?${params.toString()}` ,
     );
     if (!res.ok) return null;
     const data = await res.json();
@@ -1178,7 +1167,7 @@ export async function obtenerLogoCompeticionApi(
     return cacheLogosCompeticion.get(clave)!;
   }
 
-  const storageKey = `logo_comp_v2_${clave}`;
+  const storageKey = `logo_comp_v3_${clave}`;
   const guardado = localStorage.getItem(storageKey);
   if (guardado) {
     cacheLogosCompeticion.set(clave, guardado);
@@ -1211,8 +1200,7 @@ export async function obtenerLogoCompeticionApi(
   }
 
   const fallbackSvg = generarLogoCompeticionSvgDataUrl(nombreCompeticion);
-  cacheLogosCompeticion.set(clave, fallbackSvg);
-  localStorage.setItem(storageKey, fallbackSvg);
+
   return fallbackSvg;
 }
 
